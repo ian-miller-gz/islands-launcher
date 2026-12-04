@@ -1,4 +1,3 @@
-
 cbuffer Idle : register(b0, space3) {
   float time;
   float aspect;
@@ -12,9 +11,17 @@ static const float FAR = 85.0;
 static const float PASSES = 8.0;
 static const float SWELL = 0.0015;
 static const float SWAY = 0.15;
-static const float PACE = 1.2;
+static const float PACE = 0.6;
 static const float CRAWL = 0.22;
 static const float CREEP = 0.07;
+static const float DEPTH = 0.3;
+static const float ETCH = 0.55;
+static const float GRAIN = 0.6;
+
+static const float3 PAPER = float3(1.0, 1.0, 1.0);
+static const float3 PINK = float3(1.0, 0.80, 0.87);
+static const float3 MINT = float3(0.76, 0.94, 0.84);
+static const float3 SKY = float3(0.76, 0.89, 1.0);
 
 float beat() { return time * PACE; }
 
@@ -70,14 +77,21 @@ float2 lamp() {
   return float2(0.5 + sin(beat() * 0.2) * 0.9, 0.5 + cos(beat() * 0.8) * 0.1);
 }
 
-float3 sheet(float2 plane, float falloff) {
-  const float3 base = float3(0.9, 0.92, 0.055) + sin(plane.y * 7.0) * 0.015;
-  const float2 toward = lamp() - plane;
-  const float band = fade(abs(0.015 * toward.x + toward.y), 0.8);
-  const float3 tint = lerp(float3(1.0, 1.0, 1.0), base * 2.0, 0.4);
-  const float3 lit =
-    base * 0.4 + base * falloff * 0.3 + tint * band * falloff * 0.8;
-  return pow(lit, 1.0 / 2.2);
+float drift(float2 plane) {
+  const float across =
+    sin(plane.x * 1.5 + 1.3 * sin(plane.y * 1.7 + beat() * 0.05));
+  const float along =
+    sin(plane.y * 2.0 + 1.1 * sin(plane.x * 1.3 - beat() * 0.035) + 2.0);
+  return 0.5 + 0.5 * sin(1.4 * across + 1.4 * along);
+}
+
+float3 wash(float place) {
+  const float pink = 1.0 - smoothstep(0.0, 0.3, place);
+  const float mint =
+    smoothstep(0.25, 0.5, place) * (1.0 - smoothstep(0.5, 0.75, place));
+  const float sky = smoothstep(0.7, 1.0, place);
+  return PAPER + pink * (PINK - PAPER) + mint * (MINT - PAPER) +
+         sky * (SKY - PAPER);
 }
 
 float4 main(float4 position : SV_Position, float2 uv : TEXCOORD0)
@@ -85,25 +99,18 @@ float4 main(float4 position : SV_Position, float2 uv : TEXCOORD0)
   const float2 flat = float2((uv.x - 0.5) * aspect, uv.y - 0.5);
   const float2 plane = ripple(flat);
 
-  const float3 axes = float3(plane.x, plane.y, plane.x);
-  float3 color = 0.5 + 0.5 * cos(beat() / 100.0 + axes + float3(9.0, 5.0, 5.0));
+  const float3 tint = wash(drift(plane));
+  const float2 toward = lamp() - plane;
+  const float falloff = fade(length(toward), 1.8);
+  const float band = fade(abs(0.015 * toward.x + toward.y), 0.8);
+  const float sheen = band * falloff;
 
-  const float falloff = fade(length(lamp() - plane), 1.8);
-  const float breath = sin(beat() / 150.0);
-  const float3 coarse = color * float3(0.7, 0.95, 0.05) * falloff * 12.8;
-  const float3 filter = float3(1.4, 0.45 + 0.35 * sin(beat() / 37.0),
-                               0.45 + 0.35 * cos(beat() / 29.0));
-  const float3 fine = color * filter * (10.0 / (breath + 1.5));
+  float3 color = lerp(PAPER, tint, DEPTH * (1.0 - 0.6 * sheen));
 
-  color = lerp(color, sheet(plane, falloff), 0.5);
   const float2 walk = float2(beat(), 0.0);
   const float2 near = turn(plane * NEAR, sway(10.0, 0.15)) + walk * CRAWL;
   const float2 far = turn(flat * FAR, sway(20.0, 0.35)) - walk * CREEP;
-  color = lerp(color, coarse, rim(near));
-  color = lerp(color, fine, rim(far));
-
-  const float3 shade = float3(0.25, 0.75, 1.0);
-  const float3 paper = float3(1.0, 1.0, 1.0);
-  color = lerp(lerp(color, shade, 0.7), paper, 0.7);
+  color = lerp(color, tint, rim(near) * ETCH * (0.35 + 0.65 * falloff));
+  color = lerp(color, PAPER, rim(far) * GRAIN);
   return float4(color, 1.0);
 }
