@@ -6,7 +6,7 @@ cbuffer Idle : register(b0, space3) {
 };
 
 static const float RIBBONS = 5.0;
-static const float PACE = 0.02;
+static const float PACE = 0.03;
 static const float SPREAD = 0.19;
 static const float SWING = 0.085;
 static const float HAZE = 0.022;
