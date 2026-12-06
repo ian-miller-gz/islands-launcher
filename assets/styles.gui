@@ -1,16 +1,25 @@
 
-style line color=#8aa4c4ff border=0
+style ink color=#27303dff
+style muted color=#7a8696ff
+style sheet color=#ffffffff edge=#e3e9f0ff border=1
+style box color=#fbfdfeff edge=#dbe7f3ff border=1
+style place color=#f1f5f9ff edge=#27303dff border=0 hover=#e3f0fbff press=#cfe4f7ff
+style entry color=#00000000 edge=#27303dff border=0 hover=#eaf4fdff press=#cfe4f7ff
+style call color=#c2e6d1ff edge=#1f4733ff border=0 hover=#b1ddc4ff press=#9dd0b3ff
+style selected color=#d6e8faff hover=#d6e8faff press=#c3dcf5ff
+style paper color=#ffffffff edge=#27303dff border=1 hover=#cfe4f7ff
+style line color=#c9d8e8ff border=0
 style clear color=#00000000 border=0
-style note color=#00000000 edge=#718096ff border=0 hover=#d8e8f7ff press=#9ec5e8ff
-style card color=#f2f4f7ff edge=#b9d0e8ff border=1 hover=#f2f4f7ff press=#f2f4f7ff
-style still color=#cbd5e0ff
-style plate color=#e2e8f0ff
+style note color=#00000000 edge=#7a8696ff border=0 hover=#eaf4fdff press=#cfe4f7ff
+style card color=#ffffffff edge=#dbe7f3ff border=1 hover=#ffffffff press=#ffffffff
+style still color=#e6ebf1ff
+style plate color=#eef2f6ff
 style leaf style=entry size=17
 style post style=entry size=16 pad=8
 style slat style=entry size=17 pad=14
-style trace color=#00000000 edge=#1a202cff border=0 hover=#00000000 press=#00000000 size=15 pad=8
+style trace color=#00000000 edge=#27303dff border=0 hover=#00000000 press=#00000000 size=15 pad=8
 style folded style=note z=0
-style unfolded style=card edge=#1a202cff z=1
-style mark color=#2f5d3aff
-style drop color=#f3d6d6ff edge=#8f2f2fff border=1 hover=#efc4c4ff press=#e8b0b0ff
-style gauge color=#5b8defff edge=#cbd5e0ff border=0
+style unfolded style=card edge=#8fb3d9ff z=1
+style mark color=#3d7a55ff
+style drop color=#fbe3eaff edge=#8f3350ff border=1 hover=#f7d3deff press=#f2c1d0ff
+style gauge color=#9cc9f2ff edge=#e3e9f0ff border=0
