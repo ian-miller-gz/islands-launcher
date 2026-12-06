@@ -1,6 +1,6 @@
 name: Monitor
 entry: libmonitor.so
-version: 3
+version: 5
 host: reef
 listen: true
 summary: tracks launched children
