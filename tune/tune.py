@@ -10,6 +10,7 @@ import tempfile
 HOME = os.path.dirname(os.path.abspath(__file__))
 SHADERS = os.path.join(HOME, '..', 'assets', 'shaders')
 PAGE = os.path.join(HOME, 'page.html')
+LOOKS = os.path.join(HOME, 'looks.json')
 PORT = 8377
 FIXED = ('ROW', 'TAU')
 SCALAR = re.compile(
@@ -56,9 +57,20 @@ THEMES = {
         ('SOW', 'Density', 2, 60),
         ('FLECK', 'Size', 0.0005, 0.03),
         ('WINK', 'Twinkle speed', 0, 6)]),
+      ('Square tiles', [
+        ('TILES', 'Tiles down the window', 2, 40),
+        ('GROUT', 'Gap between tiles', 0, 0.5),
+        ('KERF', 'Outline width', 0.005, 0.3),
+        ('REST', 'Outline strength at rest', 0, 1),
+        ('BUSY', 'Share of tiles active at once', 0, 1),
+        ('TEMPO', 'How often tiles change', 0, 2),
+        ('SOAK', 'Saturation of what lies beneath', 0, 3),
+        ('SHEEN', 'Metallic shimmer', 0, 2),
+        ('BURN', 'Burning outline', 0, 3)]),
       ('Colors', [
         ('PAPER', 'Ground'), ('MIST', 'Lines away from the light'),
-        ('PINK', 'Pink'), ('MINT', 'Green'), ('SKY', 'Blue')])]},
+        ('PINK', 'Pink'), ('MINT', 'Green'), ('SKY', 'Blue'),
+        ('STEEL', 'Metal of the tiles')])]},
   'shade': {
     'title': 'Dark',
     'file': 'shade.fragment',
@@ -80,6 +92,17 @@ THEMES = {
         ('FLECK', 'Size', 0.0005, 0.03),
         ('WINK', 'Twinkle speed', 0, 6),
         ('WAFT', 'Drift speed', 0, 0.1)]),
+      ('Triangular prisms', [
+        ('FACETS', 'Triangles down the window', 1, 30),
+        ('SEAM', 'Gap between triangles', 0, 0.2),
+        ('CANT', 'Resting tilt', 0, 1.5),
+        ('TUMBLE', 'Rocking angle', 0, 1.5),
+        ('FLIPS', 'Share of triangles turning right over', 0, 1),
+        ('ROLL', 'Turning speed', 0, 1),
+        ('BEND', 'Refraction strength', 0, 0.5),
+        ('PRISM', 'Color splitting', 0, 1.5),
+        ('GLASS', 'Glint on a face', 0, 3),
+        ('EDGE', 'Edge highlight', 0, 3)]),
       ('Ground', [
         ('DIM', 'Darkening toward the corners', 0, 2)]),
       ('Colors', [
@@ -166,10 +189,32 @@ def described(theme):
     'glsl': translated(theme, names)}
 
 
+def looks():
+  if not os.path.exists(LOOKS): return {}
+  with open(LOOKS) as stream:
+    return json.load(stream)
+
+
+def keep(theme, name, values):
+  if theme not in THEMES:
+    raise RuntimeError(f'no background named {theme}')
+  held = looks()
+  if values is None:
+    held.get(theme, {}).pop(name, None)
+  else:
+    held.setdefault(theme, {})[name] = values
+  with open(LOOKS, 'w') as stream:
+    json.dump(held, stream, indent=1, sort_keys=True)
+    stream.write('\n')
+
+
 def page():
   with open(PAGE) as stream:
     text = stream.read()
   data = {theme: described(theme) for theme in THEMES}
+  held = looks()
+  for theme in data:
+    data[theme]['looks'] = held.get(theme, {})
   return text.replace('"__DATA__"', json.dumps(data))
 
 
@@ -225,12 +270,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
       self.answer(500, 'text/plain; charset=utf-8', str(error).encode())
 
   def do_POST(self):
-    if self.path != '/apply':
+    if self.path not in ('/apply', '/looks'):
       return self.answer(404, 'text/plain', b'not found')
     try:
       size = int(self.headers.get('Content-Length', '0'))
       order = json.loads(self.rfile.read(size))
-      apply(order['theme'], order['values'])
+      if self.path == '/looks':
+        keep(order['theme'], order['name'], order['values'])
+      else:
+        apply(order['theme'], order['values'])
       self.answer(200, 'text/plain', b'written')
     except (RuntimeError, OSError, KeyError, ValueError) as error:
       self.answer(500, 'text/plain; charset=utf-8', str(error).encode())
@@ -249,10 +297,11 @@ def main():
     sys.stdout.write(page())
     return 0
   if word != 'serve':
-    print('usage: tune.py [serve|bake|page]', file=sys.stderr)
+    print('usage: tune.py [serve [port]|bake|page]', file=sys.stderr)
     return 2
-  server = http.server.HTTPServer(('127.0.0.1', PORT), Handler)
-  print(f'Background tuner: http://127.0.0.1:{PORT}/  (Ctrl+C stops it)')
+  port = int(sys.argv[2]) if len(sys.argv) > 2 else PORT
+  server = http.server.HTTPServer(('127.0.0.1', port), Handler)
+  print(f'Background tuner: http://127.0.0.1:{port}/  (Ctrl+C stops it)')
   try:
     server.serve_forever()
   except KeyboardInterrupt:

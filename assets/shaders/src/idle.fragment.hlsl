@@ -8,38 +8,49 @@ cbuffer Idle : register(b0, space3) {
 static const float ROW = 1.7320508;
 static const float TAU = 6.2831853;
 
-static const float BACK = 0.55;
-static const float FOCAL = 0.95;
-static const float TILT = 0.25;
-static const float LEAN = 0.06;
-static const float SPIN = 0.012;
+static const float BACK = 0.8692;
+static const float FOCAL = 0.3;
+static const float TILT = 0.522;
+static const float LEAN = -0.1476;
+static const float SPIN = -0.0048;
 static const float CELLS = 14.0;
-static const float MESH = 3.0;
+static const float MESH = 3.044;
 static const float STROKE = 0.016;
-static const float LINE = 0.4;
-static const float LIFT = 0.4;
-static const float WEB = 0.35;
-static const float LAMPS = 3.0;
-static const float ORBIT = 0.02;
-static const float WANDER = 0.35;
-static const float CAP = 0.62;
-static const float DEPTH = 0.36;
-static const float INK = 0.95;
-static const float BANDS = 0.0;
-static const float STRANDS = 3.0;
-static const float GAP = 0.3;
-static const float WAVE = 0.1;
-static const float BLUR = 0.003;
+static const float LINE = 0.337;
+static const float LIFT = 0.691;
+static const float WEB = 0.478;
+static const float LAMPS = 4.0;
+static const float ORBIT = -0.0168;
+static const float WANDER = 1.5;
+static const float CAP = 0.0;
+static const float DEPTH = 0.4215;
+static const float INK = 0.1275;
+static const float BANDS = 0.3285;
+static const float STRANDS = 9.0;
+static const float GAP = 0.1664;
+static const float WAVE = 0.5;
+static const float BLUR = 0.003724;
 static const float FLOW = 0.03;
-static const float SPARKS = 0.0;
-static const float SOW = 10.0;
-static const float FLECK = 0.004;
-static const float WINK = 0.5;
+static const float SPARKS = 0.518;
+static const float SOW = 39.82;
+static const float FLECK = 0.004659;
+static const float WINK = 0.846;
 
+static const float TILES = 9.0;
+static const float GROUT = 0.04;
+static const float KERF = 0.022;
+static const float REST = 0.05;
+static const float BUSY = 0.16;
+static const float TEMPO = 0.12;
+static const float SOAK = 0.6;
+static const float SHEEN = 0.35;
+static const float BURN = 0.6;
+
+static const float3 STEEL = float3(0.86, 0.89, 0.93);
 static const float3 PAPER = float3(1.0, 1.0, 1.0);
 static const float3 MIST = float3(0.87, 0.95, 0.97);
-static const float3 PINK = float3(1.0, 0.80, 0.87);
-static const float3 MINT = float3(0.76, 0.94, 0.84);
+static const float3 PINK = float3(1.0, 0.859, 0.859);
+static const float3 MINT = float3(0.78, 1.0, 0.91);
 static const float3 SKY = float3(0.76, 0.89, 1.0);
 
 float2 wrap(float2 value, float2 span) {
@@ -134,6 +145,52 @@ float4 fleck(float2 globe) {
   return float4(dye(floor(traits.y * 3.0)), glow * glow * wink * wink);
 }
 
+float2 spell(float2 seat, float kind) {
+  const float2 traits = pair(seat + kind * 13.7);
+  const float beat = time * TEMPO * (0.6 + 0.8 * traits.x) + traits.y * 37.0;
+  const float2 lot = pair(seat + floor(beat) * 7.31 + kind * 3.3);
+  const float along = frac(beat);
+  const float rise = smoothstep(0.0, 0.3, along) * smoothstep(1.0, 0.7, along);
+  return float2(step(lot.x, BUSY) * rise, along);
+}
+
+float3 soaked(float3 color, float amount) {
+  const float grey = dot(color, float3(0.299, 0.587, 0.114));
+  const float3 rich = saturate(grey + (color - grey) * (1.0 + 4.0 * SOAK));
+  return lerp(color, rich, amount);
+}
+
+float3 plated(float3 color, float2 local, float2 cast) {
+  const float sweep = lerp(-0.4, 1.4, cast.y);
+  const float slant = dot(local, float2(0.8, 0.6)) / 1.4 - sweep;
+  const float flash = exp(-slant * slant / 0.03);
+  const float3 metal =
+    lerp(STEEL * (0.94 + 0.06 * local.x), float3(1.0, 1.0, 1.0), flash);
+  return lerp(color, color * metal, cast.x * SHEEN);
+}
+
+float3 tiles(float3 color, float2 flat) {
+  const float2 grid = flat * TILES;
+  const float2 seat = floor(grid);
+  const float2 local = frac(grid);
+  const float2 side = min(local, 1.0 - local);
+  const float inset = min(side.x, side.y) - GROUT * 0.5;
+  const float soft = fwidth(flat.y) * TILES * 1.5;
+  const float body = smoothstep(0.0, soft, inset);
+  const float trim = body * (1.0 - smoothstep(KERF, KERF + soft, inset));
+
+  color = soaked(color, spell(seat, 0.0).x * body);
+  color = plated(color, local, spell(seat, 1.0) * float2(body, 1.0));
+  color = lerp(color, MIST, trim * REST);
+
+  const float3 hot = pow(dye(floor(pair(seat + 5.1).x * 3.0)), 3.0);
+  const float halo = body * exp(-max(inset, 0.0) / (KERF * 4.0)) * 0.35;
+  const float flicker =
+    0.8 + 0.2 * sin(time * 7.0 + seat.x * 40.0 + seat.y * 17.0);
+  const float fire = (trim + halo) * spell(seat, 2.0).x * BURN * flicker;
+  return lerp(color, hot, saturate(fire));
+}
+
 float4 main(float4 position : SV_Position, float2 uv : TEXCOORD0)
   : SV_Target {
   const float2 flat = float2((uv.x - 0.5) * aspect, uv.y - 0.5);
@@ -161,5 +218,6 @@ float4 main(float4 position : SV_Position, float2 uv : TEXCOORD0)
 
   const float4 glint = fleck(globe);
   color = lerp(color, glint.rgb, saturate(glint.a * SPARKS));
+  color = tiles(color, flat);
   return float4(saturate(color), 1.0);
 }

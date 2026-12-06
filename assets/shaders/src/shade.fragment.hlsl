@@ -6,29 +6,40 @@ cbuffer Idle : register(b0, space3) {
 };
 
 static const float TAU = 6.2831853;
+static const float ROW = 1.7320508;
 
-static const float RIBBONS = 5.0;
-static const float PACE = 0.03;
-static const float SPREAD = 0.19;
-static const float STAGGER = 0.05;
-static const float SWING = 0.085;
-static const float HAZE = 0.022;
-static const float THREAD = 0.00004;
-static const float GLOW = 0.1;
-static const float GLINT = 0.22;
-static const float BREATH = 0.4;
-static const float SPARKS = 0.0;
-static const float SOW = 14.0;
-static const float FLECK = 0.003;
-static const float WINK = 0.5;
-static const float WAFT = 0.003;
-static const float DIM = 0.45;
+static const float RIBBONS = 12.0;
+static const float PACE = 0.006;
+static const float SPREAD = 0.0;
+static const float STAGGER = 0.0474;
+static const float SWING = 0.4;
+static const float HAZE = 0.006457;
+static const float THREAD = 0.00001517;
+static const float GLOW = 0.0408;
+static const float GLINT = 0.573;
+static const float BREATH = 0.264;
+static const float SPARKS = 0.051;
+static const float SOW = 80.0;
+static const float FLECK = 0.03;
+static const float WINK = 1.218;
+static const float WAFT = 0.0006;
+static const float FACETS = 7.0;
+static const float SEAM = 0.02;
+static const float CANT = 0.5;
+static const float TUMBLE = 0.25;
+static const float FLIPS = 0.1;
+static const float ROLL = 0.05;
+static const float BEND = 0.06;
+static const float PRISM = 0.35;
+static const float GLASS = 0.2;
+static const float EDGE = 0.4;
+static const float DIM = 0.282;
 
-static const float3 DEEP = float3(0.016, 0.022, 0.033);
-static const float3 FLOOR = float3(0.03, 0.043, 0.06);
-static const float3 BLUE = float3(0.36, 0.62, 0.95);
+static const float3 DEEP = float3(0.188, 0.082, 0.0);
+static const float3 FLOOR = float3(0.118, 0.0, 0.235);
+static const float3 BLUE = float3(0.102, 0.373, 0.706);
 static const float3 MINT = float3(0.38, 0.82, 0.66);
-static const float3 ROSE = float3(0.92, 0.56, 0.66);
+static const float3 ROSE = float3(0.929, 0.2, 0.231);
 
 float turn() { return time * PACE; }
 
@@ -80,14 +91,81 @@ float3 sparks(float2 flat) {
   return dye(floor(traits.y * 6.0)) * glow * glow * wink * wink * SPARKS;
 }
 
+float3 scene(float2 flat) {
+  float3 color = lerp(DEEP, FLOOR, flat.y + 0.5);
+  for (float rung = 0.0; rung < RIBBONS; rung += 1.0)
+    color += ribbon(flat, rung);
+  return color + sparks(flat);
+}
+
+struct Facet {
+  float2 bend;
+  float cover;
+  float edge;
+  float glint;
+};
+
+float swivel(float2 seed, float2 traits, float lean) {
+  const float beat = time * ROLL * (0.5 + traits.x) + traits.y * 53.0;
+  const float2 lot = pair(seed + floor(beat) * 7.31);
+  const float flip =
+    step(lot.y, FLIPS) * TAU * smoothstep(0.2, 0.8, frac(beat));
+  const float rock =
+    sin(time * ROLL * TAU * (0.3 + 0.4 * traits.x) + traits.y * TAU);
+  return CANT * (lean * 2.0 - 1.0) + TUMBLE * rock + flip;
+}
+
+Facet facet(float2 flat) {
+  const float2 plane = flat * FACETS;
+  const float2 skew = float2(plane.x - plane.y / ROW, plane.y * 2.0 / ROW);
+  const float2 cell = floor(skew);
+  const float2 part = frac(skew);
+  const float upper = step(1.0, part.x + part.y);
+  const float2 seed = cell + upper * 0.37;
+  const float2 middle = cell + (1.0 + upper) / 3.0;
+  const float2 centre =
+    float2(middle.x + middle.y * 0.5, middle.y * ROW * 0.5);
+
+  const float2 habits = pair(seed + 19.7);
+  const float angle = swivel(seed, pair(seed), habits.y);
+  const float heading = habits.x * TAU;
+  const float2 axis = float2(cos(heading), sin(heading));
+  const float2 across = float2(-axis.y, axis.x);
+  const float squash = max(abs(cos(angle)), 0.03);
+
+  const float2 away = plane - centre;
+  const float2 laid =
+    centre + axis * dot(away, axis) + across * dot(away, across) / squash;
+  const float2 held =
+    float2(laid.x - laid.y / ROW, laid.y * 2.0 / ROW) - cell;
+  const float3 low = float3(held.x, held.y, 1.0 - held.x - held.y);
+  const float3 high = float3(1.0 - held.x, 1.0 - held.y, -low.z);
+  const float3 weights = lerp(low, high, upper);
+  const float inset = min(weights.x, min(weights.y, weights.z)) - SEAM;
+  const float soft = fwidth(flat.y) * FACETS * 2.0 / squash;
+
+  Facet glass;
+  glass.cover = smoothstep(0.0, soft, inset);
+  glass.edge = glass.cover * (1.0 - smoothstep(0.0, 0.07, inset));
+  glass.bend = across * sin(angle) * glass.cover;
+  const float3 normal = float3(across * sin(angle), abs(cos(angle)));
+  const float3 lamp = normalize(float3(0.4, -0.5, 0.75));
+  glass.glint = pow(saturate(dot(normal, lamp)), 40.0);
+  return glass;
+}
+
 float4 main(float4 position : SV_Position, float2 uv : TEXCOORD0)
   : SV_Target {
   const float2 flat = float2((uv.x - 0.5) * aspect, uv.y - 0.5);
+  const Facet glass = facet(flat);
+  const float2 shift = glass.bend * BEND;
 
-  float3 color = lerp(DEEP, FLOOR, uv.y);
-  for (float rung = 0.0; rung < RIBBONS; rung += 1.0)
-    color += ribbon(flat, rung);
-  color += sparks(flat);
+  float3 color = float3(
+    scene(flat + shift * (1.0 - PRISM)).r, scene(flat + shift).g,
+    scene(flat + shift * (1.0 + PRISM)).b);
+  color += glass.cover * glass.glint * GLASS * float3(0.75, 0.85, 1.0);
+  color += glass.edge * EDGE * (0.04 + 0.12 * length(glass.bend)) *
+           float3(0.6, 0.7, 0.85);
 
   const float vignette = 1.0 - DIM * dot(flat, flat);
   color *= saturate(vignette);

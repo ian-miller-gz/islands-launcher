@@ -168,13 +168,25 @@ function recall() {
     for (const group of DATA[name].groups)
       for (const knob of group.knobs) state[name][knob.name] = structuredClone(knob.value);
     Object.assign(state[name], (kept.state || {})[name] || {});
-    saved[name] = (kept.saved || {})[name] || {};
+    saved[name] = DATA[name].looks || {};
+    for (const look in (kept.saved || {})[name] || {})
+      if (!(look in saved[name])) {
+        saved[name][look] = kept.saved[name][look];
+        file(name, look, saved[name][look]);
+      }
   }
   if (kept.theme in DATA) theme = kept.theme;
 }
 
 function remember() {
-  try { localStorage.setItem(STORE, JSON.stringify({state, saved, theme})); } catch (error) {}
+  try { localStorage.setItem(STORE, JSON.stringify({state, theme})); } catch (error) {}
+}
+
+async function file(where, name, values) {
+  try {
+    const reply = await fetch('/looks', {method: 'POST', body: JSON.stringify({theme: where, name, values})});
+    return reply.ok;
+  } catch (error) { return false; }
 }
 
 function build(name) {
@@ -416,17 +428,18 @@ $('presets').onchange = () => {
 $('keep').onclick = () => {
   const name = prompt('Name for this look');
   if (!name) return;
-  saved[theme][name] = changed();
-  remember();
+  saved[theme][name] = structuredClone(state[theme]);
   presets();
   $('presets').value = 'saved:' + name;
-  say('Saved "' + name + '" in this browser.');
+  file(theme, name, saved[theme][name]).then(done => done
+    ? say('Saved "' + name + '" to tune/looks.json.')
+    : say('Not saved: the tuner program is not running.', true));
 };
 $('drop').onclick = () => {
   const value = $('presets').value;
   if (!value.startsWith('saved:')) return say('Choose one of your saved looks first.', true);
   delete saved[theme][value.slice(6)];
-  remember();
+  file(theme, value.slice(6), null);
   presets();
 };
 $('reset').onclick = () => { adopt({}); say('All ' + DATA[theme].title.toLowerCase() + ' values are back to the shader file.'); };
