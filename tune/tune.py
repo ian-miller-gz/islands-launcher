@@ -75,7 +75,12 @@ THEMES = {
         ('TAIL', 'Length of the falling burn', 0.02, 1),
         ('CLEAR', 'Share of tiles fully transparent', 0, 1),
         ('CLUMP', 'Size of transparent clusters', 0.5, 12),
-        ('SCATTER', 'Looseness and single tiles', 0, 1)]),
+        ('SCATTER', 'Looseness and single tiles', 0, 1),
+        ('MERGE', 'Share of tiles joined into large panes', 0, 1),
+        ('LENS', 'Thick glass: magnifies what lies beneath', -1, 1),
+        ('BEVEL', 'Bevelled edge', 0, 2),
+        ('GLEAM', 'Band of light gliding across the tiles', 0, 1.5),
+        ('GLIDE', 'Speed of the gliding light', 0, 2)]),
       ('Colors', [
         ('PAPER', 'Ground'), ('MIST', 'Lines away from the light'),
         ('PINK', 'Pink'), ('MINT', 'Green'), ('SKY', 'Blue'),

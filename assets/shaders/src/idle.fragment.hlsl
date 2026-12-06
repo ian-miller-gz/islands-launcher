@@ -11,15 +11,15 @@ static const float TAU = 6.2831853;
 static const float BACK = 0.8692;
 static const float FOCAL = 0.3;
 static const float TILT = 0.522;
-static const float LEAN = -0.1476;
+static const float LEAN = -0.1212;
 static const float SPIN = -0.0048;
-static const float CELLS = 14.0;
+static const float CELLS = 31.22;
 static const float MESH = 3.044;
 static const float STROKE = 0.016;
 static const float LINE = 0.337;
 static const float LIFT = 0.691;
 static const float WEB = 0.478;
-static const float LAMPS = 4.0;
+static const float LAMPS = 6.0;
 static const float ORBIT = -0.0168;
 static const float WANDER = 1.5;
 static const float CAP = 0.0;
@@ -36,28 +36,33 @@ static const float SOW = 39.82;
 static const float FLECK = 0.004659;
 static const float WINK = 0.846;
 
-static const float TILES = 9.0;
-static const float GROUT = 0.04;
-static const float KERF = 0.022;
-static const float REST = 0.5;
-static const float BUSY = 0.16;
-static const float TEMPO = 0.12;
-static const float SOAK = 0.6;
-static const float SHEEN = 0.35;
-static const float BURN = 0.6;
-static const float SWEEP = 1.2;
-static const float FALL = 0.08;
-static const float TAIL = 0.18;
-static const float CLEAR = 0.3;
-static const float CLUMP = 3.0;
-static const float SCATTER = 0.25;
-static const float FROST = 0.9;
-static const float SMEAR = 0.012;
-static const float DRAIN = 0.6;
+static const float TILES = 8.004;
+static const float GROUT = 0.0;
+static const float KERF = 0.005;
+static const float REST = 0.0;
+static const float BUSY = 1.0;
+static const float TEMPO = 0.0;
+static const float SOAK = 0.507;
+static const float SHEEN = 0.574;
+static const float BURN = 1.314;
+static const float SWEEP = 4.0;
+static const float FALL = 0.281;
+static const float TAIL = 1.0;
+static const float CLEAR = 0.096;
+static const float CLUMP = 5.088;
+static const float SCATTER = 0.545;
+static const float FROST = 0.511;
+static const float SMEAR = 0.05338;
+static const float DRAIN = 0.169;
+static const float MERGE = 0.0;
+static const float LENS = 0.0;
+static const float BEVEL = 0.0;
+static const float GLEAM = 0.0;
+static const float GLIDE = 0.25;
 
 static const float3 RIM = float3(1.0, 1.0, 1.0);
-static const float3 GOLD = float3(1.0, 0.8, 0.42);
-static const float3 STEEL = float3(0.86, 0.89, 0.93);
+static const float3 GOLD = float3(1.0, 1.0, 1.0);
+static const float3 STEEL = float3(1.0, 1.0, 1.0);
 static const float3 PAPER = float3(1.0, 1.0, 1.0);
 static const float3 MIST = float3(0.87, 0.95, 0.97);
 static const float3 PINK = float3(1.0, 0.859, 0.859);
@@ -189,7 +194,7 @@ float absent(float2 seat) {
   return saturate(max(cluster, single)) * saturate(CLEAR * 1000.0);
 }
 
-float cascade(float2 seat, float2 flat) {
+float cascade(float2 seat, float2 flat, float wide) {
   const float beat = time * FALL;
   const float column =
     floor((pair(float2(floor(beat), 4.7)).x - 0.5) * aspect * TILES);
@@ -197,7 +202,8 @@ float cascade(float2 seat, float2 flat) {
   const float behind = head - flat.y;
   const float trail =
     smoothstep(-0.03, 0.0, behind) * exp(-max(behind, 0.0) / TAIL);
-  return step(abs(seat.x - column), 0.5) * trail;
+  const float offset = seat.x + 0.5 * (wide - 1.0) - column;
+  return step(abs(offset), 0.5 * wide) * trail;
 }
 
 float3 under(float2 flat, float soft) {
@@ -255,27 +261,55 @@ float3 plated(float3 color, float2 local, float2 cast) {
   return lerp(color, color * metal, cast.x * SHEEN);
 }
 
-float3 tiles(float3 color, float2 flat, float soft, float pixel) {
+float3 gleamed(float3 color, float2 heart, float2 local, float lot) {
+  const float wave =
+    sin(dot(heart, float2(2.2, 1.3)) * 3.0 - time * GLIDE + lot * 1.5);
+  const float slope = 0.55 + 0.225 * (local.x + local.y);
+  return lerp(
+    color, PAPER, saturate(pow(saturate(wave), 6.0) * slope * GLEAM));
+}
+
+float3 bevelled(float3 color, float2 local, float2 side, float lip) {
+  const float facing =
+    side.x < side.y ? sign(0.5 - local.x) : sign(0.5 - local.y);
+  const float3 raised =
+    lerp(color, PAPER, saturate(lip * BEVEL * max(facing, 0.0)));
+  return raised * (1.0 - saturate(lip * BEVEL * 0.22 * max(-facing, 0.0)));
+}
+
+float3 tiles(float2 flat, float soft, float pixel) {
   const float2 grid = flat * TILES;
-  const float2 seat = floor(grid);
-  const float2 local = frac(grid);
-  const float2 side = min(local, 1.0 - local);
+  const float wide =
+    1.0 + step(pair(floor(grid * 0.5) + 27.4).x + 0.0001, MERGE);
+  const float2 seat = floor(grid / wide) * wide;
+  const float2 local = frac(grid / wide);
+  const float2 side = min(local, 1.0 - local) * wide;
   const float inset = min(side.x, side.y) - GROUT * 0.5;
   const float blunt = pixel * TILES * 1.5;
   const float body = smoothstep(0.0, blunt, inset) * (1.0 - absent(seat));
   const float trim = body * (1.0 - smoothstep(KERF, KERF + blunt, inset));
+  const float lip = body * (1.0 - smoothstep(0.0, 0.09, inset));
+
+  const float2 traits = pair(seat + 61.7);
+  const float2 seen = flat + (0.5 - local) * wide / TILES * LENS *
+                               (0.4 + 1.2 * traits.x) * body;
+  float3 color = under(seen, soft);
 
   const float frost = spell(seat, 4.0, BUSY).x * FROST * body;
-  if (frost > 0.001) color = lerp(color, frosted(flat, soft), saturate(frost));
+  if (frost > 0.001) color = lerp(color, frosted(seen, soft), saturate(frost));
   color = soaked(color, spell(seat, 0.0, BUSY).x * body);
   color = plated(color, local, spell(seat, 1.0, BUSY) * float2(body, 1.0));
+  color = lerp(
+    color, gleamed(color, (seat + 0.5 * wide) / TILES, local, traits.y),
+    body);
+  color = bevelled(color, local, side, lip);
   color = lerp(color, RIM, saturate(trim * REST));
 
   const float halo = body * exp(-max(inset, 0.0) / (KERF * 4.0)) * 0.35;
   const float flicker =
     0.8 + 0.2 * sin(time * 7.0 + seat.x * 40.0 + seat.y * 17.0);
-  const float heat =
-    spell(seat, 2.0, BUSY).x * BURN * flicker + cascade(seat, flat) * SWEEP;
+  const float heat = spell(seat, 2.0, BUSY).x * BURN * flicker +
+                     cascade(seat, flat, wide) * SWEEP;
   color = lerp(color, GOLD, saturate((trim + halo) * heat));
   return lerp(color, RIM, saturate(trim * (heat - 1.0)));
 }
@@ -285,6 +319,5 @@ float4 main(float4 position : SV_Position, float2 uv : TEXCOORD0)
   const float2 flat = float2((uv.x - 0.5) * aspect, uv.y - 0.5);
   const float pixel = fwidth(flat.y);
   const float soft = length(fwidth(chart(wall(flat)) * CELLS));
-  const float3 color = tiles(under(flat, soft), flat, soft, pixel);
-  return float4(saturate(color), 1.0);
+  return float4(saturate(tiles(flat, soft, pixel)), 1.0);
 }
