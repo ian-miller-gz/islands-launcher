@@ -474,9 +474,11 @@ addEventListener('keydown', event => {
   if (event.key.toLowerCase() !== 'h' || /INPUT|TEXTAREA|SELECT/.test(event.target.tagName)) return;
   document.body.classList.toggle('bare');
 });
-const [asked, look] = decodeURIComponent(location.hash.slice(1)).split(':');
+const asking = decodeURIComponent(location.hash.slice(1));
+const asked = asking.split(':')[0], look = asking.slice(asked.length + 1);
 choose(asked in DATA ? asked : theme);
 if (look in BUILT[theme]) adopt(BUILT[theme][look]);
+if (look.startsWith('{')) adopt({...state[theme], ...JSON.parse(look)});
 prepare();
 </script>
 </body>

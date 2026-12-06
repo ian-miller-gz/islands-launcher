@@ -109,7 +109,7 @@ float swivel(float2 seed, float2 traits, float lean) {
   const float beat = time * ROLL * (0.5 + traits.x) + traits.y * 53.0;
   const float2 lot = pair(seed + floor(beat) * 7.31);
   const float flip =
-    step(lot.y, FLIPS) * TAU * smoothstep(0.2, 0.8, frac(beat));
+    step(lot.y + 0.0001, FLIPS) * TAU * smoothstep(0.2, 0.8, frac(beat));
   const float rock =
     sin(time * ROLL * TAU * (0.3 + 0.4 * traits.x) + traits.y * TAU);
   return CANT * (lean * 2.0 - 1.0) + TUMBLE * rock + flip;

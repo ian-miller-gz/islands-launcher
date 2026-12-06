@@ -39,13 +39,24 @@ static const float WINK = 0.846;
 static const float TILES = 9.0;
 static const float GROUT = 0.04;
 static const float KERF = 0.022;
-static const float REST = 0.05;
+static const float REST = 0.5;
 static const float BUSY = 0.16;
 static const float TEMPO = 0.12;
 static const float SOAK = 0.6;
 static const float SHEEN = 0.35;
 static const float BURN = 0.6;
+static const float SWEEP = 1.2;
+static const float FALL = 0.08;
+static const float TAIL = 0.18;
+static const float CLEAR = 0.3;
+static const float CLUMP = 3.0;
+static const float SCATTER = 0.25;
+static const float FROST = 0.9;
+static const float SMEAR = 0.012;
+static const float DRAIN = 0.6;
 
+static const float3 RIM = float3(1.0, 1.0, 1.0);
+static const float3 GOLD = float3(1.0, 0.8, 0.42);
 static const float3 STEEL = float3(0.86, 0.89, 0.93);
 static const float3 PAPER = float3(1.0, 1.0, 1.0);
 static const float3 MIST = float3(0.87, 0.95, 0.97);
@@ -145,59 +156,54 @@ float4 fleck(float2 globe) {
   return float4(dye(floor(traits.y * 3.0)), glow * glow * wink * wink);
 }
 
-float2 spell(float2 seat, float kind) {
+float2 spell(float2 seat, float kind, float share) {
   const float2 traits = pair(seat + kind * 13.7);
   const float beat = time * TEMPO * (0.6 + 0.8 * traits.x) + traits.y * 37.0;
   const float2 lot = pair(seat + floor(beat) * 7.31 + kind * 3.3);
   const float along = frac(beat);
   const float rise = smoothstep(0.0, 0.3, along) * smoothstep(1.0, 0.7, along);
-  return float2(step(lot.x, BUSY) * rise, along);
+  return float2(step(lot.x + 0.0001, share) * rise, along);
 }
 
-float3 soaked(float3 color, float amount) {
-  const float grey = dot(color, float3(0.299, 0.587, 0.114));
-  const float3 rich = saturate(grey + (color - grey) * (1.0 + 4.0 * SOAK));
-  return lerp(color, rich, amount);
+float mottle(float2 plane) {
+  const float2 cell = floor(plane);
+  const float2 part = frac(plane);
+  const float2 ease = part * part * (3.0 - 2.0 * part);
+  const float upper = lerp(
+    pair(cell).x, pair(cell + float2(1.0, 0.0)).x, ease.x);
+  const float lower = lerp(
+    pair(cell + float2(0.0, 1.0)).x, pair(cell + 1.0).x, ease.x);
+  return lerp(upper, lower, ease.y);
 }
 
-float3 plated(float3 color, float2 local, float2 cast) {
-  const float sweep = lerp(-0.4, 1.4, cast.y);
-  const float slant = dot(local, float2(0.8, 0.6)) / 1.4 - sweep;
-  const float flash = exp(-slant * slant / 0.03);
-  const float3 metal =
-    lerp(STEEL * (0.94 + 0.06 * local.x), float3(1.0, 1.0, 1.0), flash);
-  return lerp(color, color * metal, cast.x * SHEEN);
+float absent(float2 seat) {
+  const float pace = time * TEMPO;
+  const float broad = mottle(seat / CLUMP + pace * float2(0.31, 0.17));
+  const float small =
+    mottle(seat / (CLUMP * 0.37) - pace * float2(0.23, 0.41) + 9.2);
+  const float loose = (pair(seat + 3.9).x - 0.5) * SCATTER;
+  const float field = 0.6 * broad + 0.4 * small + loose;
+  const float cluster =
+    smoothstep(-0.04, 0.04, field - lerp(0.8, 0.2, CLEAR));
+  const float single = spell(seat, 3.0, CLEAR * SCATTER).x;
+  return saturate(max(cluster, single)) * saturate(CLEAR * 1000.0);
 }
 
-float3 tiles(float3 color, float2 flat) {
-  const float2 grid = flat * TILES;
-  const float2 seat = floor(grid);
-  const float2 local = frac(grid);
-  const float2 side = min(local, 1.0 - local);
-  const float inset = min(side.x, side.y) - GROUT * 0.5;
-  const float soft = fwidth(flat.y) * TILES * 1.5;
-  const float body = smoothstep(0.0, soft, inset);
-  const float trim = body * (1.0 - smoothstep(KERF, KERF + soft, inset));
-
-  color = soaked(color, spell(seat, 0.0).x * body);
-  color = plated(color, local, spell(seat, 1.0) * float2(body, 1.0));
-  color = lerp(color, MIST, trim * REST);
-
-  const float3 hot = pow(dye(floor(pair(seat + 5.1).x * 3.0)), 3.0);
-  const float halo = body * exp(-max(inset, 0.0) / (KERF * 4.0)) * 0.35;
-  const float flicker =
-    0.8 + 0.2 * sin(time * 7.0 + seat.x * 40.0 + seat.y * 17.0);
-  const float fire = (trim + halo) * spell(seat, 2.0).x * BURN * flicker;
-  return lerp(color, hot, saturate(fire));
+float cascade(float2 seat, float2 flat) {
+  const float beat = time * FALL;
+  const float column =
+    floor((pair(float2(floor(beat), 4.7)).x - 0.5) * aspect * TILES);
+  const float head = lerp(-0.7, 0.7 + TAIL * 3.0, saturate(frac(beat) * 2.0));
+  const float behind = head - flat.y;
+  const float trail =
+    smoothstep(-0.03, 0.0, behind) * exp(-max(behind, 0.0) / TAIL);
+  return step(abs(seat.x - column), 0.5) * trail;
 }
 
-float4 main(float4 position : SV_Position, float2 uv : TEXCOORD0)
-  : SV_Target {
-  const float2 flat = float2((uv.x - 0.5) * aspect, uv.y - 0.5);
+float3 under(float2 flat, float soft) {
   const float3 spot = wall(flat);
   const float2 globe = chart(spot);
   const float2 grid = globe * CELLS;
-  const float soft = length(fwidth(grid));
 
   float3 stain = float3(0.0, 0.0, 0.0);
   float lit = 0.0;
@@ -217,7 +223,68 @@ float4 main(float4 position : SV_Position, float2 uv : TEXCOORD0)
   color = lerp(color, PAPER, rim(grid * MESH, soft * MESH) * WEB * lit);
 
   const float4 glint = fleck(globe);
-  color = lerp(color, glint.rgb, saturate(glint.a * SPARKS));
-  color = tiles(color, flat);
+  return saturate(lerp(color, glint.rgb, saturate(glint.a * SPARKS)));
+}
+
+float3 frosted(float2 flat, float soft) {
+  const float spin = pair(flat * 917.0).x * TAU;
+  float3 sum = float3(0.0, 0.0, 0.0);
+  for (float tap = 0.0; tap < 8.0; tap += 1.0) {
+    const float angle = tap * 2.4 + spin;
+    const float2 aside =
+      float2(cos(angle), sin(angle)) * sqrt((tap + 0.5) / 8.0) * SMEAR;
+    sum += under(flat + aside, soft);
+  }
+  const float3 blurred = sum / 8.0;
+  const float grey = dot(blurred, float3(0.299, 0.587, 0.114));
+  return lerp(lerp(blurred, float3(grey, grey, grey), DRAIN), PAPER, 0.12);
+}
+
+float3 soaked(float3 color, float amount) {
+  const float grey = dot(color, float3(0.299, 0.587, 0.114));
+  const float3 rich = saturate(grey + (color - grey) * (1.0 + 4.0 * SOAK));
+  return lerp(color, rich, amount);
+}
+
+float3 plated(float3 color, float2 local, float2 cast) {
+  const float sweep = lerp(-0.4, 1.4, cast.y);
+  const float slant = dot(local, float2(0.8, 0.6)) / 1.4 - sweep;
+  const float flash = exp(-slant * slant / 0.03);
+  const float3 metal =
+    lerp(STEEL * (0.94 + 0.06 * local.x), float3(1.0, 1.0, 1.0), flash);
+  return lerp(color, color * metal, cast.x * SHEEN);
+}
+
+float3 tiles(float3 color, float2 flat, float soft, float pixel) {
+  const float2 grid = flat * TILES;
+  const float2 seat = floor(grid);
+  const float2 local = frac(grid);
+  const float2 side = min(local, 1.0 - local);
+  const float inset = min(side.x, side.y) - GROUT * 0.5;
+  const float blunt = pixel * TILES * 1.5;
+  const float body = smoothstep(0.0, blunt, inset) * (1.0 - absent(seat));
+  const float trim = body * (1.0 - smoothstep(KERF, KERF + blunt, inset));
+
+  const float frost = spell(seat, 4.0, BUSY).x * FROST * body;
+  if (frost > 0.001) color = lerp(color, frosted(flat, soft), saturate(frost));
+  color = soaked(color, spell(seat, 0.0, BUSY).x * body);
+  color = plated(color, local, spell(seat, 1.0, BUSY) * float2(body, 1.0));
+  color = lerp(color, RIM, saturate(trim * REST));
+
+  const float halo = body * exp(-max(inset, 0.0) / (KERF * 4.0)) * 0.35;
+  const float flicker =
+    0.8 + 0.2 * sin(time * 7.0 + seat.x * 40.0 + seat.y * 17.0);
+  const float heat =
+    spell(seat, 2.0, BUSY).x * BURN * flicker + cascade(seat, flat) * SWEEP;
+  color = lerp(color, GOLD, saturate((trim + halo) * heat));
+  return lerp(color, RIM, saturate(trim * (heat - 1.0)));
+}
+
+float4 main(float4 position : SV_Position, float2 uv : TEXCOORD0)
+  : SV_Target {
+  const float2 flat = float2((uv.x - 0.5) * aspect, uv.y - 0.5);
+  const float pixel = fwidth(flat.y);
+  const float soft = length(fwidth(chart(wall(flat)) * CELLS));
+  const float3 color = tiles(under(flat, soft), flat, soft, pixel);
   return float4(saturate(color), 1.0);
 }
