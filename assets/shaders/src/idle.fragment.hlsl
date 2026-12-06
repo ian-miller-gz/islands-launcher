@@ -272,9 +272,7 @@ float3 gleamed(float3 color, float2 heart, float2 local, float lot) {
 float3 bevelled(float3 color, float2 local, float2 side, float lip) {
   const float facing =
     side.x < side.y ? sign(0.5 - local.x) : sign(0.5 - local.y);
-  const float3 raised =
-    lerp(color, PAPER, saturate(lip * BEVEL * max(facing, 0.0)));
-  return raised * (1.0 - saturate(lip * BEVEL * 0.22 * max(-facing, 0.0)));
+  return lerp(color, PAPER, saturate(lip * BEVEL * max(facing, 0.0)));
 }
 
 float3 tiles(float2 flat, float soft, float pixel) {
