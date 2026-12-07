@@ -6,7 +6,7 @@ size: 1280x800
 assets: assets
 version: 5
 islands: 0.4.20
-release: 0.2.13
+release: 0.2.14
 summary: islands launcher
 web: https to raw.githubusercontent.com
 web: https to github.com

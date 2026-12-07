@@ -14,7 +14,7 @@ namespace LAUNCHER::STORE {
 namespace {
 constexpr STRING::Hot CATEGORY = "~/launcher/store";
 constexpr STRING::Hot SOURCE = "cartridge.cpp";
-constexpr STRING::Hot BUILD = "bash cartridges/build.sh ";
+constexpr STRING::Hot BUILD = "bash cartridges/build.sh --optimized ";
 
 using LAUNCHER::STORE::GET::staging;
 
