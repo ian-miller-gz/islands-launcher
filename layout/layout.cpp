@@ -28,6 +28,7 @@ void LAUNCHER::refresh() {
   CREW::refresh();
   STORE::refresh();
   LINE::refresh();
+  SHADE::refresh();
   FOOTER::refresh();
   UPDATE::refresh();
 }

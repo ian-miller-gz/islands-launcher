@@ -50,6 +50,7 @@ static void act(const String &id) {
   for (const Click &click : CLICKS)
     if (id == click.id) return click.run();
   if (LAUNCHER::LINE::click(id)) return;
+  if (LAUNCHER::SHADE::click(id)) return;
   if (::banked(id, LAUNCHER::IDS::BOX, at)) return LAUNCHER::tick(at);
   if (::banked(id, LAUNCHER::IDS::INSTALL, at))
     return LAUNCHER::STORE::call(at);

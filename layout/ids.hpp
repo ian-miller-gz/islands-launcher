@@ -95,3 +95,9 @@ inline auto entry(Whole at) -> String {
   return "releaseentry" + std::to_string(at);
 }
 }  // namespace LAUNCHER::IDS::RELEASE
+
+namespace LAUNCHER::IDS::SHADE {
+inline auto door(STRING::Hot choice) -> String {
+  return String("shade") + choice;
+}
+}  // namespace LAUNCHER::IDS::SHADE
