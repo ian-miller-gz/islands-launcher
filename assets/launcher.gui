@@ -107,6 +107,11 @@ panel shell style=clear anchor=stretch
       label lineword style=ink size=17 x=16 y=22 text="Release"
       button line style=place size=17 x=140 y=16 w=160 h=32
       label linestate style=muted size=17 x=316 y=22
+    panel shadebox style=box anchor=left|right x=0 y=72 w=0 h=64
+      label shadeword style=ink size=17 x=16 y=22 text="Theme"
+      button shadesystem style=place size=17 x=140 y=16 w=110 h=32 text="System"
+      button shadelight style=place size=17 x=258 y=16 w=110 h=32 text="Light"
+      button shadedark style=place size=17 x=376 y=16 w=110 h=32 text="Dark"
   panel offers style=sheet anchor=stretch x=304 y=40 w=16 h=16 visible=false
     panel offerbox style=box anchor=stretch x=0 y=0 w=0 h=0
       button linkadd style=place size=17 text="Add" x=16 y=20 w=120 h=28

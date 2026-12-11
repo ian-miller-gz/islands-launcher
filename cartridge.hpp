@@ -98,3 +98,4 @@ auto bare(const String &line) -> String;
 #include "store.hpp"
 #include "line.hpp"
 #include "sources.hpp"
+#include "shade.hpp"
