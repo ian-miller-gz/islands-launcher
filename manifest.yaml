@@ -3,6 +3,7 @@ entry: liblauncher.so
 requires: cartridges/.core/launcher/monitor acquire: start close: kill
 splash: true
 size: 1280x800
+unfocused: 5
 assets: assets
 version: 5
 islands: 0.4.20
