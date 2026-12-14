@@ -2,6 +2,7 @@
 #include <island/graphics/backend/pipelines.hpp>
 #include <island/graphics/backend/resources.hpp>
 #include <island/graphics/meshes/meshes.hpp>
+#include <island/window/backend.hpp>
 
 #include <cstring>
 
@@ -28,11 +29,23 @@ void LAUNCHER::IDLE::create() {
     corners.size() * sizeof(Float));
 }
 
+namespace {
+Float shown = 0;
+Float last = 0;
+
+auto drift() -> Float {
+  const Float now = CLOCK::GET::elapsed();
+  if (WINDOW::GET::focused()) shown += now - last;
+  last = now;
+  return shown;
+}
+}  // namespace
+
 void LAUNCHER::IDLE::paint(GFX::Pass &pass) {
   const auto dress = GUI::GET::theme() == GUI::DARK ? night : pipeline;
   if (dress == GFX::NONE) return;
   const Field field = {
-    .time = CLOCK::GET::elapsed(),
+    .time = ::drift(),
     .aspect = pass.viewport.h > 0 ? pass.viewport.w / pass.viewport.h : 1.0f};
   pass.draws.push_back(
     {.pipeline = dress,

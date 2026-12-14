@@ -15,5 +15,10 @@ inline GFX::Handle night = GFX::NONE;
 inline GFX::Handle quad = GFX::NONE;
 
 void create();
+
+/// @brief Draws the ground behind the sheet. The ground moves only while the
+/// window holds the input focus and stands still otherwise, so a launcher
+/// left open behind other work costs the machine one still picture. The
+/// manifest's `unfocused:` rate slows the frames themselves for that time.
 void paint(GFX::Pass &pass);
 }  // namespace LAUNCHER::IDLE
