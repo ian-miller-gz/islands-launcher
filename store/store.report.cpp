@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include <algorithm>
 #include <filesystem>
 #include <logger.hpp>
 
@@ -15,6 +16,9 @@ namespace {
 constexpr STRING::Hot CATEGORY = "~/launcher/store";
 constexpr STRING::Hot RELEASED = "release";
 constexpr STRING::Hot ISLANDS = "islands";
+#if SR_PLATFORM == SR_WINDOWS
+constexpr STRING::Hot AXIS = "platform", NATIVE = "windows";
+#endif
 
 auto row(const CARTRIDGE::Manifest &manifest, STRING::Hot key) -> String {
   const auto found = manifest.keys.find(key);
@@ -45,6 +49,18 @@ auto fetched(const Offer &offer, String &report) -> Flag {
     answer = NETWORK::WEB::get(address(offer.repository, STORE::REVISION));
   report = answer.body;
   return answer.ok && answer.status == STORE::SERVED;
+}
+
+auto here(const CARTRIDGE::Manifest &manifest) -> Flag {
+#if SR_PLATFORM == SR_WINDOWS
+  for (const CARTRIDGE::Demand &demand : manifest.demands) {
+    if (demand.axis != AXIS) continue;
+    const Vector<String> &named = demand.values;
+    return std::find(named.begin(), named.end(), NATIVE) != named.end();
+  }
+#endif
+  (void)manifest;
+  return true;
 }
 
 auto staging(const Offer &offer) -> String {
@@ -90,7 +106,9 @@ auto LAUNCHER::STORE::verify(Offer &offer) -> Flag {
   offer.entry = manifest.entry;
   offer.release = row(manifest, RELEASED);
   offer.engine = row(manifest, ISLANDS);
-  return true;
+  if (here(manifest)) return true;
+  offer.state = ELSEWHERE;
+  return false;
 }
 
 auto LAUNCHER::STORE::GET::staging(const Offer &offer) -> String {

@@ -40,6 +40,7 @@ constexpr STRING::Hot CROSS = "\u2717";
 constexpr STRING::Hot BUSY = "busy";
 constexpr STRING::Hot UNREACHED = "unreached";
 constexpr STRING::Hot REFUSED = "refused";
+constexpr STRING::Hot ELSEWHERE = "Linux only";
 constexpr STRING::Hot FAILED = "failed";
 constexpr STRING::Hot REPORTING = "reporting";
 constexpr STRING::Hot REACHING = "reaching";
