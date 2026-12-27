@@ -81,7 +81,9 @@ void LAUNCHER::STORE::claim() {
     Offer &offer = offers[row];
     if (GET::root(offer.repository) != GET::root(wanted)) continue;
     if (offer.state == REACHING) return;
-    if (offer.state == UNREACHED || offer.state == REFUSED) {
+    if (
+      offer.state == UNREACHED || offer.state == REFUSED ||
+      offer.state == ELSEWHERE) {
       LOGGER::get("~/launcher/store")
         .error(
           "%s: %s, not installed", offer.leaf.c_str(), offer.state.c_str());

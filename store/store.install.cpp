@@ -77,6 +77,7 @@ void LAUNCHER::STORE::run(Offer &offer, const Vector<Step> &steps) {
 void LAUNCHER::STORE::install(Whole row) {
   if (subject != nullptr) return;
   if (row >= offers.size() || offers[row].installed) return;
+  if (offers[row].state == ELSEWHERE) return;
   run(offers[row], GET::steps());
   if (subject != nullptr) installing = row;
 }
