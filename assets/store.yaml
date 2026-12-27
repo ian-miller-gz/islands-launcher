@@ -3,3 +3,7 @@ cartridges:
     description: Digital Audio Workstation
   - repository: https://github.com/ian-miller-gz/islands-pixels
     description: Pixel art editor
+  - repository: https://github.com/ian-miller-gz/islands-imaginarius
+    description: Photo and image editor
+  - repository: https://github.com/ian-miller-gz/islands-goop
+    description: Shader sketchpad
