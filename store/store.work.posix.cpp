@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include "../cartridge.hpp"
+
+#if SR_PLATFORM != SR_WINDOWS
 #include <fcntl.h>
 #include <signal.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
 #include <csignal>
-
-#include "../cartridge.hpp"
 
 namespace LAUNCHER::STORE::WORK {
 namespace {
@@ -75,3 +76,4 @@ auto LAUNCHER::STORE::WORK::close(SHELL::OS::Process &shell) -> Flag {
   kill(-group, SIGKILL);
   return false;
 }
+#endif
