@@ -3,8 +3,6 @@
 
 namespace LAUNCHER::STORE {
 namespace {
-constexpr Whole DETAILED = 22;
-
 constexpr STRING::Hot COLUMNS[] = {
   LAUNCHER::IDS::CALLED,  LAUNCHER::IDS::VERSION,  LAUNCHER::IDS::DETAIL,
   LAUNCHER::IDS::INSTALL, LAUNCHER::IDS::STANDING, LAUNCHER::IDS::PROGRESS,
@@ -56,15 +54,15 @@ void raise(Whole at) {
     GUI::Visibility{STORE::GET::update(at) && !STORE::GET::running()});
 }
 
-void write(Whole at, const LAUNCHER::STORE::Offer &offer) {
+void write(
+  const LAUNCHER::STORE::SEATS::Seats &seats, Whole at,
+  const LAUNCHER::STORE::Offer &offer) {
   namespace IDS = LAUNCHER::IDS;
   namespace STORE = LAUNCHER::STORE;
   namespace STYLES = LAUNCHER::STYLES;
   const Flag settled = offer.installed && STORE::installing != at;
-  cell(IDS::CALLED, at, LAUNCHER::GET::plain(offer.name));
-  cell(IDS::VERSION, at, LAUNCHER::GET::plain(offer.release));
-  cell(IDS::DETAIL, at, LAUNCHER::GET::shortened(offer.description, DETAILED));
-  cell(IDS::STANDING, at, settled ? String(STORE::MARK) : offer.state);
+  STORE::SEATS::write(
+    seats, at, offer, settled ? String(STORE::MARK) : offer.state);
   dress(IDS::STANDING, at, settled ? STYLES::MARK : STYLES::MUTED);
   cell(IDS::INSTALL, at, face(settled));
   dress(IDS::INSTALL, at, settled ? STYLES::DROP : STYLES::PLACE);
@@ -77,11 +75,12 @@ void write(Whole at, const LAUNCHER::STORE::Offer &offer) {
 void LAUNCHER::STORE::refresh() {
   for (Offer &offer : offers) offer.held = held(offer);
   if (showing != IDS::OFFERS) return;
+  const SEATS::Seats seats = SEATS::measure();
   for (Whole at = 0; at < ROWS; at += 1) {
     show(at, at < offers.size());
     if (at >= offers.size()) continue;
     installed(offers[at]);
-    write(at, offers[at]);
+    write(seats, at, offers[at]);
   }
   LINE::rows();
 }

@@ -18,6 +18,7 @@ static auto initialize(STRING::Hot assets) -> Status {
 }
 
 static void close() {
+  LAUNCHER::STORE::close();
   LAUNCHER::stop();
   LAUNCHER::WATCH::detach();
 }

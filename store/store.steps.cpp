@@ -14,7 +14,6 @@ namespace LAUNCHER::STORE {
 namespace {
 constexpr STRING::Hot CATEGORY = "~/launcher/store";
 constexpr STRING::Hot SOURCE = "cartridge.cpp";
-constexpr STRING::Hot BUILD = "bash cartridges/build.sh --optimized ";
 
 using LAUNCHER::STORE::GET::staging;
 
@@ -25,13 +24,14 @@ auto placed(const Offer &offer) -> String {
 auto cloning(const Offer &offer) -> String {
   std::error_code slip;
   if (
-    GET::reached(offer) && fs::exists(fs::path(staging(offer)) / SOURCE, slip))
+    GET::reached(offer) && !STAGE::marked(offer) &&
+    fs::exists(fs::path(staging(offer)) / SOURCE, slip))
     return {};
-  return LAUNCHER::STORE::GET::clone(offer, staging(offer));
+  return LAUNCHER::STORE::GET::staged(offer);
 }
 
 auto building(const Offer &offer) -> String {
-  return String(BUILD) + SHELL::OS::quote(staging(offer));
+  return LAUNCHER::STORE::STAGE::build(offer);
 }
 
 auto delivered(const String &home, const CARTRIDGE::Manifest &manifest)

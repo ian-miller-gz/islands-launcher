@@ -7,3 +7,5 @@
 #include "store/store.lines.hpp"
 #include "store/store.notice.hpp"
 #include "store/store.engine.hpp"
+#include "store/store.seats.hpp"
+#include "store/store.work.hpp"

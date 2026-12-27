@@ -2,6 +2,7 @@
 #pragma once
 
 namespace LAUNCHER::IDS {
+constexpr STRING::Hot SHELL = "shell";
 constexpr STRING::Hot ABOUT = "about";
 constexpr STRING::Hot NOTICE = "notice";
 constexpr STRING::Hot NOTICELINE = "noticeline";

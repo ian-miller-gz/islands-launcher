@@ -63,6 +63,10 @@ void span(STRING::Hot id, Float y, Float h);
 
 namespace GET {
 auto columns(Whole depth) -> Whole;
+/// @brief How far one letter of a label reaches, in the document's units.
+auto advance(const String &label) -> Float;
+/// @brief A text cut to the letters a label has room for, none in no room.
+auto fitted(const String &label, const String &text, Float room) -> String;
 auto area(const Area &area) -> String;
 auto noticing() -> Flag;
 auto setting() -> Flag;
