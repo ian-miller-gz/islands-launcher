@@ -16,6 +16,19 @@ auto LAUNCHER::GET::columns(Whole depth) -> Whole {
   return static_cast<Whole>(width / advance);
 }
 
+auto LAUNCHER::GET::advance(const String &label) -> Float {
+  const Float size = GUI::GET::size(document, label.c_str());
+  return GFX::TEXT::GET::advance(size > 0 ? size / GFX::TEXT::EM : 1.0f);
+}
+
+auto LAUNCHER::GET::fitted(const String &label, const String &text, Float room)
+  -> String {
+  const Float step = advance(label);
+  if (step <= 0) return plain(text);
+  const Whole columns = room > 0 ? static_cast<Whole>(room / step) : 0;
+  return columns ? shortened(text, columns) : String();
+}
+
 auto LAUNCHER::GET::picked() -> Whole {
   if (chosen.empty()) return ISLANDS::SELECT::NONE;
   for (Whole at = 0; at < entries.size(); at += 1)

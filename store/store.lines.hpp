@@ -17,4 +17,5 @@ auto reached(const Offer &offer) -> Flag;
 auto reaching() -> Flag;
 auto probe(const Offer &offer) -> String;
 auto clone(const Offer &offer, const String &home) -> String;
+auto staged(const Offer &offer) -> String;
 }  // namespace LAUNCHER::STORE::GET

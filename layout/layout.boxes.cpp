@@ -1,16 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <island/graphics/text/text.hpp>
-
 #include "../cartridge.hpp"
-
-static auto columns(const String &label, Float until) -> Whole {
-  const Float size = GUI::GET::size(LAUNCHER::document, label.c_str());
-  const Float advance =
-    GFX::TEXT::GET::advance(size > 0 ? size / GFX::TEXT::EM : 1.0f);
-  const Float from = GUI::GET::position(LAUNCHER::document, label.c_str()).x;
-  if (advance <= 0 || until <= from) return 0;
-  return static_cast<Whole>((until - from) / advance);
-}
 
 static void coat(const String &note) {
   const auto id = note.c_str();
@@ -25,11 +14,12 @@ static void write(Whole box, const LAUNCHER::Control &control) {
   constexpr STRING::Hot ON = "[x] ", OFF = "[ ] ";
   const String caption = LAUNCHER::IDS::caption(box);
   const String note = LAUNCHER::IDS::note(box);
-  const Float seat = GUI::GET::position(LAUNCHER::document, note.c_str()).x;
+  const Float room = GUI::GET::position(LAUNCHER::document, note.c_str()).x -
+                     GUI::GET::position(LAUNCHER::document, caption.c_str()).x;
   GUI::set(
     LAUNCHER::document, caption.c_str(),
-    GUI::Text{LAUNCHER::GET::shortened(
-      String(control.on ? ON : OFF) + control.label, ::columns(caption, seat))});
+    GUI::Text{LAUNCHER::GET::fitted(
+      caption, String(control.on ? ON : OFF) + control.label, room)});
   GUI::set(
     LAUNCHER::document, note.c_str(),
     GUI::Text{control.ready ? control.summary : "not built"});

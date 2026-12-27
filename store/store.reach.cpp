@@ -27,13 +27,12 @@ auto pending() -> Whole {
 
 auto command(const Offer &offer) -> String {
   namespace STORE = LAUNCHER::STORE;
-  return STORE::GET::probe(offer) + " && (" +
-         STORE::GET::clone(offer, STORE::GET::staging(offer)) + ")" + QUIET +
-         "; echo \"" + DONE + " $?\"";
+  return STORE::GET::probe(offer) + " && (" + STORE::GET::staged(offer) + ")" +
+         QUIET + "; echo \"" + DONE + " $?\"";
 }
 
 void open(Whole row) {
-  SHELL::OS::PROCESS::spawn(shell);
+  LAUNCHER::STORE::WORK::open(shell);
   if (!SHELL::OS::PROCESS::running(shell)) {
     LAUNCHER::STORE::offers[row].state = LAUNCHER::STORE::UNREACHED;
     return;
@@ -55,7 +54,7 @@ auto code() -> Whole {
 }
 
 void close(Whole status) {
-  SHELL::OS::PROCESS::stop(shell);
+  LAUNCHER::STORE::WORK::close(shell);
   const Whole row = at;
   at = ISLANDS::SELECT::NONE;
   if (row >= LAUNCHER::STORE::offers.size()) return;
@@ -71,6 +70,11 @@ void close(Whole status) {
 }
 }  // namespace
 }  // namespace LAUNCHER::STORE
+
+void LAUNCHER::STORE::desist() {
+  WORK::close(shell);
+  at = ISLANDS::SELECT::NONE;
+}
 
 #if SR_PLATFORM == SR_WINDOWS
 void LAUNCHER::STORE::reach() {

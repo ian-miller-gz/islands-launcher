@@ -19,7 +19,7 @@ Flag awaiting = false;
 Vector<String> lines;
 
 void rest() {
-  SHELL::OS::PROCESS::stop(shell);
+  STORE::WORK::close(shell);
   STORE::ASSET::rest();
   STORE::installing = ISLANDS::SELECT::NONE;
   subject = nullptr;
@@ -64,7 +64,7 @@ auto code() -> Whole {
 
 void LAUNCHER::STORE::run(Offer &offer, const Vector<Step> &steps) {
   if (subject != nullptr || steps.empty()) return;
-  SHELL::OS::PROCESS::spawn(shell);
+  WORK::open(shell);
   if (!SHELL::OS::PROCESS::running(shell)) return;
   offer.failure.clear();
   subject = &offer;
@@ -96,6 +96,13 @@ void LAUNCHER::STORE::poll() {
   opened = false;
   awaiting = false;
   if (at >= walk->size()) rest();
+}
+
+void LAUNCHER::STORE::close() {
+  desist();
+  if (subject == nullptr) return;
+  if (WORK::close(shell)) STAGE::keep(*subject);
+  rest();
 }
 
 auto LAUNCHER::STORE::GET::running() -> Flag { return subject != nullptr; }

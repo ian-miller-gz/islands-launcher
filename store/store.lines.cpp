@@ -59,3 +59,7 @@ auto LAUNCHER::STORE::GET::clone(const Offer &offer, const String &home)
   return String(SWEEP) + to + " && (" + lined + " || (" + SWEEP + to + " && " +
          CLONE + from + " " + to + "))";
 }
+
+auto LAUNCHER::STORE::GET::staged(const Offer &offer) -> String {
+  return STAGE::kept(offer) + " || { " + clone(offer, staging(offer)) + "; }";
+}
