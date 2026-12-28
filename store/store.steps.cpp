@@ -22,6 +22,7 @@ auto placed(const Offer &offer) -> String {
 }
 
 auto cloning(const Offer &offer) -> String {
+  if (offer.packed) return {};
   std::error_code slip;
   if (
     GET::reached(offer) && !STAGE::marked(offer) &&
@@ -31,18 +32,15 @@ auto cloning(const Offer &offer) -> String {
 }
 
 auto building(const Offer &offer) -> String {
-  return LAUNCHER::STORE::STAGE::build(offer);
+  return offer.packed ? String() : LAUNCHER::STORE::STAGE::build(offer);
 }
 
-auto delivered(const String &home, const CARTRIDGE::Manifest &manifest)
+auto delivered(
+  const Offer &offer, const String &home, const CARTRIDGE::Manifest &manifest)
   -> Flag {
-#if SR_PLATFORM == SR_WINDOWS
   std::error_code slip;
-  return fs::exists(CARTRIDGE::MANIFEST::entry(home, manifest), slip);
-#else
-  (void)home, (void)manifest;
-  return true;
-#endif
+  return !offer.packed ||
+         fs::exists(CARTRIDGE::MANIFEST::entry(home, manifest), slip);
 }
 
 auto checked(Offer &offer) -> Flag {
@@ -51,7 +49,8 @@ auto checked(Offer &offer) -> Flag {
   std::error_code slip;
   return manifest.name == offer.name && manifest.entry == offer.entry &&
          manifest.version == CARTRIDGE::VERSION && fitted(offer) &&
-         fs::exists(fs::path(home) / SOURCE, slip) && delivered(home, manifest);
+         fs::exists(fs::path(home) / SOURCE, slip) &&
+         delivered(offer, home, manifest);
 }
 
 auto placing(Offer &offer) -> Flag {
@@ -96,9 +95,13 @@ auto LAUNCHER::STORE::GET::steps() -> const Vector<Step> & {
   };
 #else
   static const Vector<Step> walk = {
-    {REPORTING, quiet, report},     {VERIFYING, quiet, verify},
-    {FETCHING, cloning, ended},     {CHECKING, quiet, checked},
-    {BUILDING, building, ended},    {PLACING, quiet, placing},
+    {REPORTING, quiet, report},
+    {VERIFYING, quiet, verify},
+    {FETCHING, quiet, ended, ASSET::wait},
+    {FETCHING, cloning, ended},
+    {CHECKING, quiet, checked},
+    {BUILDING, building, ended},
+    {PLACING, quiet, placing},
     {CONFIRMING, quiet, confirmed},
   };
 #endif

@@ -4,12 +4,15 @@
 namespace LAUNCHER {
 namespace {
 constexpr STRING::Hot NOTICED = "Islands Beta ";
+constexpr STRING::Hot MADE = ", made with ";
 }  // namespace
 }  // namespace LAUNCHER
 
 void LAUNCHER::notice() {
+  const String made = String(NOTICED) + ENGINE::VERSION;
   GUI::set(
-    document, IDS::NOTICELINE, GUI::Text{String(NOTICED) + ENGINE::VERSION});
+    document, IDS::NOTICELINE,
+    GUI::Text{EDITION::GET::limited() ? EDITION::name + MADE + made : made});
 }
 
 void LAUNCHER::about() {

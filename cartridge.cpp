@@ -2,6 +2,7 @@
 #include "cartridge.hpp"
 
 static auto initialize(STRING::Hot assets) -> Status {
+  LAUNCHER::EDITION::read();
   LAUNCHER::SHADE::read(assets);
   LAUNCHER::document = GUI::mount(assets, LAUNCHER::LAYOUT);
   if (LAUNCHER::document == GUI::NONE) return 1;
@@ -10,10 +11,10 @@ static auto initialize(STRING::Hot assets) -> Status {
   LAUNCHER::location = LAUNCHER::STORE::GET::home();
   LAUNCHER::IDLE::create();
   LAUNCHER::scan();
-  LAUNCHER::STORE::argued();
+  if (!LAUNCHER::EDITION::GET::limited()) LAUNCHER::STORE::argued();
   LAUNCHER::notice();
   LAUNCHER::WATCH::attach();
-  LAUNCHER::LINE::check();
+  if (!LAUNCHER::EDITION::GET::limited()) LAUNCHER::LINE::check();
   return 0;
 }
 

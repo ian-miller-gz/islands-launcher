@@ -99,3 +99,4 @@ auto bare(const String &line) -> String;
 #include "line.hpp"
 #include "sources.hpp"
 #include "shade.hpp"
+#include "edition.hpp"

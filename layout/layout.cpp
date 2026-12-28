@@ -31,4 +31,5 @@ void LAUNCHER::refresh() {
   SHADE::refresh();
   FOOTER::refresh();
   UPDATE::refresh();
+  EDITION::refresh();
 }

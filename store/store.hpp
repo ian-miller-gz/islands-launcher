@@ -17,6 +17,7 @@ struct Offer {
   String engine;
   Flag installed = false;
   Flag linked = false;
+  Flag packed = false;
 };
 
 constexpr Whole ROWS = 8;
@@ -52,8 +53,8 @@ constexpr STRING::Hot PLACING = "placing";
 constexpr STRING::Hot CONFIRMING = "confirming";
 constexpr STRING::Hot WANT = "install";
 constexpr STRING::Hot RELEASES = "/releases/download/";
-constexpr STRING::Hot ASSET_TAIL = "-windows-x64.zip";
 constexpr Whole SERVED = 200;
+constexpr Whole ABSENT = 404;
 
 struct Step {
   STRING::Hot word;

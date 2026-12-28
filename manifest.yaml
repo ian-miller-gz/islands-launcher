@@ -7,8 +7,9 @@ unfocused: 5
 assets: assets
 version: 5
 islands: 0.4.20
-release: 0.2.19
+release: 0.2.20
 summary: islands launcher
+author: Intermodal Software LLC
 web: https to raw.githubusercontent.com
 web: https to github.com
 web: https to release-assets.githubusercontent.com
