@@ -1,77 +1,62 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <atomic>
 #include <filesystem>
-#include <memory>
-#include <thread>
-
+#include <logger.hpp>
 
 #include "../cartridge.hpp"
+#include "line.internal.hpp"
 
 namespace fs = std::filesystem;
-using LAUNCHER::STORE::Offer;
+namespace PROCESS = SHELL::OS::PROCESS;
 
 namespace LAUNCHER::LINE {
 namespace {
-constexpr STRING::Hot CHECK = "check";
-constexpr STRING::Hot INTO = " > ";
-constexpr STRING::Hot BOTH = " 2>&1";
+constexpr STRING::Hot CATEGORY = "~/launcher/line";
+constexpr STRING::Hot CHECK = "check", ECHO = "echo ", CHECKED = "checked ";
 constexpr Char SPACE = ' ';
 
 struct Probe {
-  String command;
-  Status status = 0;
-  std::atomic<Flag> done = false;
+  SHELL::OS::Process shell;
+  Vector<String> said;
+  String line;
+  Whole status = 1;
+  Flag open = false;
 };
 
-std::shared_ptr<Probe> probe;
-Status code = 0;
-
-void carry(std::shared_ptr<Probe> run) {
-  run->status = SHELL::OS::run(run->command);
-  run->done.store(true, std::memory_order_release);
-}
+Probe probe;
 
 auto checking() -> String {
-  namespace LINE = LAUNCHER::LINE;
-  return String(LINE::RUNNER) + LINE::INSTALLER + CHECK + LINE::CHANNEL +
-         LINE::followed + INTO + SHELL::OS::quote(LINE::REPORT) + BOTH;
+  return String(RUNNER) + SEATED + SPACE + CHECK + CHANNEL + followed + DEAF;
 }
 
-auto probing(Offer &) -> Whole {
-  if (!probe) {
-    std::error_code slip;
-    fs::create_directories(fs::path(LAUNCHER::LINE::REPORT).parent_path(), slip);
-    probe = std::make_shared<Probe>();
-    probe->command = checking();
-    std::thread(carry, probe).detach();
-    return ISLANDS::SELECT::NONE;
+auto said(const String &wanted) -> String {
+  for (const String &line : probe.said)
+    if (line.starts_with(wanted + SPACE))
+      return STRING::trim(line.substr(wanted.size()));
+  return {};
+}
+
+void hear() {
+  for (const String &line : PROCESS::harvest(probe.shell)) {
+    probe.said.push_back(STRING::trim(line));
+    if (!line.starts_with(CHECKED)) continue;
+    const String answer = line.substr(String(CHECKED).size());
+    probe.status = STRING::number<Whole>(STRING::trim(answer));
+    PROCESS::stop(probe.shell);
   }
-  if (!probe->done.load(std::memory_order_acquire)) return ISLANDS::SELECT::NONE;
-  code = probe->status;
-  probe.reset();
-  return 0;
 }
 
-auto reported(Offer &offer) -> Flag {
-  namespace LINE = LAUNCHER::LINE;
-  IO::STREAMS::Input in(LINE::REPORT);
-  String line, current, wanted;
-  while (std::getline(in, line)) {
-    const auto cut = line.find(SPACE);
-    if (cut == String::npos) continue;
-    const String key = line.substr(0, cut), value = line.substr(cut + 1);
-    if (key == LINE::INSTALLED) current = value;
-    if (key == LINE::followed) wanted = value;
+void reported() {
+  const String version = said(followed);
+  if (probe.status == 0) {
+    wanted.clear();
+    offer.fault.clear();
+    return;
   }
-  offer.state.clear();
-  if (code == 0) offer.state = LINE::CURRENT;
-  if (code != LINE::AHEAD || wanted.empty() || wanted == LINE::skipped)
-    return true;
-  offer.state = String(LINE::UPDATE) + SPACE + wanted;
-  LINE::tender(current, wanted);
-  return true;
+  if (probe.status != AHEAD || version.empty())
+    return LOGGER::get(CATEGORY).warn(
+      "The check for a newer Islands failed with %d.", int(probe.status));
+  recall(version);
 }
-
 }  // namespace
 }  // namespace LAUNCHER::LINE
 
@@ -80,13 +65,36 @@ auto LAUNCHER::LINE::GET::installed() -> Flag {
   return fs::is_regular_file(RECORD, slip);
 }
 
-auto LAUNCHER::LINE::GET::checks() -> const Vector<STORE::Step> & {
-  static const Vector<STORE::Step> walk = {
-    {STORE::CHECKING, STORE::quiet, reported, probing}};
-  return walk;
+auto LAUNCHER::LINE::GET::checking() -> Flag { return probe.open; }
+
+void LAUNCHER::LINE::recall(const String &version) {
+  if (version.empty() || !GET::installed() || version == GET::held()) return;
+  wanted = version;
+  offer.fault.clear();
 }
 
 void LAUNCHER::LINE::check() {
-  if (!GET::installed() || !STORE::wanted.empty()) return;
-  STORE::run(offer, GET::checks());
+  if (probe.open || !GET::installed() || !STORE::wanted.empty()) return;
+  probe = {.line = followed, .open = true};
+  PROCESS::spawn(probe.shell);
+  PROCESS::feed(probe.shell, checking());
+  PROCESS::feed(probe.shell, String(ECHO) + CHECKED + STATUS);
+}
+
+void LAUNCHER::LINE::desist() {
+  PROCESS::stop(probe.shell);
+  probe = {};
+}
+
+void LAUNCHER::LINE::poll() {
+  INSTALLER::sweep();
+  INSTALLER::count();
+  if (!probe.open) return;
+  hear();
+  if (PROCESS::running(probe.shell)) return;
+  if (STORE::GET::running() || !STORE::wanted.empty()) return;
+  probe.open = false;
+  if (probe.line != followed) return check();
+  reported();
+  KNOWN::keep();
 }

@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <string>
 
-#include <common/platform/selection.hpp>
-
 #include "../cartridge.hpp"
 
 using LAUNCHER::SOURCES::Source;
@@ -22,7 +20,8 @@ Vector<String> names;
 Flag active = false;
 
 auto command(const Source &source) -> String {
-  const String from = SHELL::OS::quote(source.repository);
+  const String from =
+    SHELL::OS::quote(LAUNCHER::STORE::GET::served(source.repository));
   const String folder = source.local ? String(FOLDER) + from + " && " : "";
   namespace STORE = LAUNCHER::STORE;
   return "(" + folder + STORE::PROMPTLESS + TIMEOUT + std::to_string(LIMIT) +
@@ -49,7 +48,7 @@ auto answer(Whole status) -> String {
     if (!SOURCES::GET::taken(SOURCES::sought.leaf, name))
       SOURCES::found.push_back(name);
   if (SOURCES::found.empty()) return SOURCES::NONE;
-  return String(SOURCES::FOUND) + " " + std::to_string(SOURCES::found.size());
+  return SOURCES::FOUND;
 }
 
 void close(Whole status) {
@@ -69,12 +68,6 @@ void LAUNCHER::SOURCES::poll() {
   if (status != ISLANDS::SELECT::NONE) close(status);
 }
 
-#if SR_PLATFORM == SR_WINDOWS
-void LAUNCHER::SOURCES::find(const Source &source) {
-  found.clear();
-  noted = source.repository.empty() ? EMPTY : UNREACHED;
-}
-#else
 void LAUNCHER::SOURCES::find(const Source &source) {
   if (active) return;
   found.clear();
@@ -82,7 +75,7 @@ void LAUNCHER::SOURCES::find(const Source &source) {
     noted = EMPTY;
     return;
   }
-  SHELL::OS::PROCESS::spawn(shell);
+  if (GET::findable()) SHELL::OS::PROCESS::spawn(shell);
   if (!SHELL::OS::PROCESS::running(shell)) {
     noted = UNREACHED;
     return;
@@ -93,4 +86,3 @@ void LAUNCHER::SOURCES::find(const Source &source) {
   noted = FINDING;
   SHELL::OS::PROCESS::feed(shell, command(source));
 }
-#endif

@@ -8,13 +8,13 @@ using LAUNCHER::STORE::Offer;
 
 namespace LAUNCHER::STORE {
 namespace {
-constexpr STRING::Hot NEEDS = "needs engine ";
+constexpr STRING::Hot NEEDS = "needs Islands ";
 constexpr Char DOT = '.';
 constexpr Whole PARTS = 3;
 
 auto digits(const String &part) -> Flag {
   return !part.empty() && std::ranges::all_of(part, [](Char glyph) {
-    return std::isdigit(static_cast<unsigned char>(glyph)) != 0;
+    return std::isdigit(LAUNCHER::GET::octet(glyph)) != 0;
   });
 }
 
@@ -34,13 +34,21 @@ auto LAUNCHER::STORE::GET::stated(const Offer &offer) -> String {
 }
 
 auto LAUNCHER::STORE::GET::above(const String &stated) -> Flag {
-  const Vector<Whole> needed = numbers(stated);
-  const Vector<Whole> own = numbers(ENGINE::VERSION);
-  return !needed.empty() && !own.empty() && needed > own;
+  return newer(stated, LINE::GET::held());
+}
+
+auto LAUNCHER::STORE::GET::beyond(Whole row) -> Flag {
+  return above(offers[row].engine) && !LINE::GET::carried(offers[row].engine);
+}
+
+auto LAUNCHER::STORE::GET::newer(const String &one, const String &two) -> Flag {
+  const Vector<Whole> first = numbers(one);
+  const Vector<Whole> second = numbers(two);
+  return !first.empty() && !second.empty() && first > second;
 }
 
 auto LAUNCHER::STORE::fitted(Offer &offer) -> Flag {
   if (!GET::above(GET::stated(offer))) return true;
-  offer.state = String(NEEDS) + GET::stated(offer);
+  note(NEEDS + GET::stated(offer));
   return false;
 }

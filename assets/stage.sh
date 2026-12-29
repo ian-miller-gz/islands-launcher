@@ -1,15 +1,4 @@
 #!/bin/sh
-# A program's clone while the launcher compiles it.
-#   stage.sh build <folder>
-#     compiles the clone
-#   stage.sh kept <folder> <repository> <ref>
-#     succeeds when a compile that was broken off can go on in the clone
-#
-# build.sh takes an object for current by its date alone. So objects are used
-# again only if the sources, the engine and the compiler are the same, and only
-# if the compile was ended in good order: one that was killed may have left half
-# an object. The launcher renames the first mark to the second once the whole
-# compile is ended.
 underway=.git/islands.compiling
 waiting=.git/islands.compiled
 
@@ -28,7 +17,6 @@ unchanged() {
     [ -z "$(git -C "$1" status --porcelain --untracked-files=no)" ]
 }
 
-# A build may clone parts of its own beside the sources, as Sound does.
 parts() {
   for part in "$1"/*/.git; do
     [ -e "$part" ] || continue

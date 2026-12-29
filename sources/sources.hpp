@@ -12,17 +12,18 @@ struct Source {
 
 constexpr STRING::Hot PATH = "configs/sources.yaml";
 constexpr STRING::Hot KEY = "sources";
-constexpr STRING::Hot EMPTY = "empty";
-constexpr STRING::Hot TAKEN = "taken";
-constexpr STRING::Hot FULL = "full";
-constexpr STRING::Hot KEPT = "kept";
-constexpr STRING::Hot FINDING = "finding";
-constexpr STRING::Hot FOUND = "found";
-constexpr STRING::Hot NONE = "none";
-constexpr STRING::Hot UNREACHED = "unreached";
-constexpr STRING::Hot LOCAL = "local";
-constexpr STRING::Hot REMOTE = "remote";
-constexpr STRING::Hot TITLE = "Add cartridge";
+
+constexpr STRING::Hot EMPTY = STORE::EMPTY;
+constexpr STRING::Hot TAKEN = "source.taken";
+constexpr STRING::Hot FULL = "source.several";
+constexpr STRING::Hot KEPT = "source.kept";
+constexpr STRING::Hot FINDING = "source.finding";
+constexpr STRING::Hot FOUND = "source.found";
+constexpr STRING::Hot NONE = "source.none";
+constexpr STRING::Hot UNREACHED = "source.unanswered";
+constexpr STRING::Hot LOCAL = "source.folder";
+constexpr STRING::Hot REMOTE = "source.web";
+constexpr STRING::Hot ELSEWHERE = "source.elsewhere";
 
 namespace KEYS {
 constexpr STRING::Hot LEAF = "leaf";
@@ -47,16 +48,26 @@ void poll();
 namespace CARD {
 inline Flag local = false;
 inline String leaf;
-void ask();
-void seat(const String &text);
-auto draft() -> Source;
+
+void ask(const String &program, STRING::Hot door);
+void leave();
 void drop();
+auto draft() -> Source;
 void find();
-void mark(Whole row);
 void add();
 void remove();
 void flip();
 void refresh();
+void list();
+auto click(const String &id) -> Flag;
+void land(const String &id);
+auto key(const INPUT::KEYS::Event &event) -> Flag;
+
+namespace GET {
+auto standing() -> Flag;
+auto program() -> const String &;
+auto branches() -> Vector<String>;
+}  // namespace GET
 }  // namespace CARD
 
 namespace GET {
@@ -66,5 +77,6 @@ auto source(const String &leaf, const String &branch) -> const Source *;
 auto taken(const String &leaf, const String &name) -> Flag;
 auto listed(const String &leaf) -> String;
 auto finding() -> Flag;
+auto findable() -> Flag;
 }  // namespace GET
 }  // namespace LAUNCHER::SOURCES

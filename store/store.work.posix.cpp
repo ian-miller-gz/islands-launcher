@@ -3,17 +3,12 @@
 
 #if SR_PLATFORM != SR_WINDOWS
 #include <fcntl.h>
-#include <signal.h>
-#include <sys/wait.h>
 #include <unistd.h>
 
 #include <csignal>
 
 namespace LAUNCHER::STORE::WORK {
 namespace {
-constexpr Whole TRIES = 300;
-constexpr Whole PAUSE = 10'000;
-
 struct Pipe {
   int out = -1;
   int in = -1;
@@ -40,7 +35,6 @@ void shut(const Pipe &pipe) {
   _exit(127);
 }
 
-// A launcher that is killed cannot end its work, so the work watches for it.
 auto watch() -> String {
   return "(while kill -0 " + std::to_string(getpid()) +
          "; do sleep 1; done; kill 0) </dev/null >/dev/null 2>&1 &";
@@ -62,18 +56,5 @@ void LAUNCHER::STORE::WORK::open(SHELL::OS::Process &shell) {
   shell.in = feed.in;
   shell.out = reap.out;
   SHELL::OS::PROCESS::feed(shell, watch());
-}
-
-auto LAUNCHER::STORE::WORK::close(SHELL::OS::Process &shell) -> Flag {
-  if (!SHELL::OS::PROCESS::running(shell)) return false;
-  const pid_t group = shell.child;
-  kill(-group, SIGTERM);
-  SHELL::OS::PROCESS::stop(shell);
-  for (Whole tried = 0; tried < TRIES; tried += 1) {
-    if (kill(-group, 0) != 0) return true;
-    usleep(PAUSE);
-  }
-  kill(-group, SIGKILL);
-  return false;
 }
 #endif

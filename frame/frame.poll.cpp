@@ -2,9 +2,18 @@
 #include "../cartridge.hpp"
 
 void LAUNCHER::poll() {
-  reap();
-  WATCH::poll();
+  RUNS::poll();
+  LIBRARY::poll();
   STORE::poll();
   STORE::reach();
+  WIRE::poll();
+  KNOWN::poll();
+  QUEUE::poll();
+  LINE::poll();
+  EVERYTHING::poll();
   SOURCES::poll();
+  LOGS::poll();
+  SETTINGS::poll();
+  WIDE::poll();
+  BEAMS::poll();
 }

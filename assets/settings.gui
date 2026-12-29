@@ -1,0 +1,120 @@
+style=assets/islands.gui
+style=styles.gui
+
+panel root style=clear anchor=stretch visible=false
+  panel page style=clear x=304 y=40 w=960 h=744
+    panel settings style=sheet x=0 y=0 w=960 h=408
+      panel themerow style=clear anchor=left|right x=0 y=8 w=0 h=48
+        label theme style=ink size=17 x=24 y=8
+        label themenote style=muted size=14 x=24 y=31
+        button theme0 style=place size=16 anchor=northeast x=-232 y=12 w=100 h=32
+        button theme1 style=place size=16 anchor=northeast x=-128 y=12 w=100 h=32
+        button theme2 style=place size=16 anchor=northeast x=-24 y=12 w=100 h=32
+        panel thememark style=bar anchor=northeast x=-232 y=44 w=100 h=3 z=1
+      panel groundrow style=clear anchor=left|right x=0 y=64 w=0 h=48
+        panel settingsrule1 style=line anchor=left|right x=24 y=0 w=24 h=1
+        label ground style=ink size=17 x=24 y=8
+        label groundnote style=muted size=14 x=24 y=31
+        button ground0 style=place size=16 anchor=northeast x=-232 y=12 w=100 h=32
+        button ground1 style=place size=16 anchor=northeast x=-128 y=12 w=100 h=32
+        panel groundmark style=bar anchor=northeast x=-232 y=44 w=100 h=3 z=1
+      panel solidrow style=clear anchor=left|right x=0 y=120 w=0 h=48
+        panel settingsrule2 style=line anchor=left|right x=24 y=0 w=24 h=1
+        label solid style=ink size=17 x=24 y=8
+        label solidnote style=muted size=14 x=24 y=31
+        button solid0 style=place size=16 anchor=northeast x=-232 y=12 w=100 h=32
+        button solid1 style=place size=16 anchor=northeast x=-128 y=12 w=100 h=32
+        panel solidmark style=bar anchor=northeast x=-232 y=44 w=100 h=3 z=1
+      panel releaserow style=clear anchor=left|right x=0 y=176 w=0 h=48
+        panel settingsrule3 style=line anchor=left|right x=24 y=0 w=24 h=1
+        label release style=ink size=17 x=24 y=8
+        label releasenote style=muted size=14 x=24 y=31
+        button release0 style=place size=16 anchor=northeast x=-232 y=12 w=100 h=32
+        button release1 style=place size=16 anchor=northeast x=-128 y=12 w=100 h=32
+        panel releasemark style=bar anchor=northeast x=-232 y=44 w=100 h=3 z=1
+      panel checkrow style=clear anchor=left|right x=0 y=232 w=0 h=48
+        panel settingsrule4 style=line anchor=left|right x=24 y=0 w=24 h=1
+        label check style=ink size=17 x=24 y=8
+        label checknote style=muted size=14 x=24 y=31
+        button check0 style=place size=16 anchor=northeast x=-232 y=12 w=100 h=32
+        button check1 style=place size=16 anchor=northeast x=-128 y=12 w=100 h=32
+        panel checkmark style=bar anchor=northeast x=-232 y=44 w=100 h=3 z=1
+      panel previousrow style=clear anchor=left|right x=0 y=288 w=0 h=48
+        panel settingsrule5 style=line anchor=left|right x=24 y=0 w=24 h=1
+        label previous style=ink size=17 x=24 y=8
+        label previousnote style=muted size=14 x=24 y=31
+        button previous0 style=place size=16 anchor=northeast x=-232 y=12 w=100 h=32
+        button previous1 style=place size=16 anchor=northeast x=-128 y=12 w=100 h=32
+        panel previousmark style=bar anchor=northeast x=-232 y=44 w=100 h=3 z=1
+      panel islandsrow style=clear anchor=left|right x=0 y=344 w=0 h=48
+        panel settingsrule6 style=line anchor=left|right x=24 y=0 w=24 h=1
+        label islands style=ink size=17 x=24 y=8
+        label islandsnote style=muted size=14 x=24 y=31
+        label islandsstate style=muted size=14 x=300 y=31 visible=false
+        button islandsback style=place size=16 anchor=northeast x=-24 y=12 w=232 h=32 visible=false
+    panel advanced style=sheet x=0 y=424 w=960 h=48
+      button advancedhead style=entry anchor=left|right x=0 y=0 w=0 h=48
+        label advancedmark style=ink size=17 x=24 y=14
+        label advancedname style=ink size=17 x=48 y=14
+        label advancednote style=second size=14 x=160 y=17
+      panel advancedbody style=clear anchor=left|right x=0 y=48 w=0 h=272 visible=false
+        list programs style=clear x=16 y=4 w=248 h=212 pitch=28 pad=2 mark=selected plain=leaf pattern=owner
+        button add style=place size=16 x=16 y=226 w=248 h=32
+        panel advancedpart style=clear anchor=left|right x=288 y=0 w=24 h=272
+          label subject style=ink size=17 x=0 y=8
+          label address style=muted size=14 x=0 y=32
+          button forget style=place size=16 anchor=northeast x=0 y=6 w=176 h=28 visible=false
+          button corelaunch style=place size=16 anchor=northeast x=-104 y=6 w=128 h=28 visible=false
+          button corestop style=place size=16 anchor=northeast x=0 y=6 w=96 h=28 visible=false
+          button line style=place size=16 x=0 y=54 w=200 h=30 visible=false
+          button sources style=place size=16 x=208 y=54 w=120 h=30 visible=false
+          label told style=muted size=14 x=0 y=90
+          button box0 style=entry anchor=left|right x=0 y=112 w=0 h=24 visible=false
+            panel boxmark0 style=rim x=4 y=5 w=14 h=14
+            label boxname0 style=ink size=15 x=28 y=3
+            label boxnote0 style=second size=14 x=200 y=4
+          button box1 style=entry anchor=left|right x=0 y=136 w=0 h=24 visible=false
+            panel boxmark1 style=rim x=4 y=5 w=14 h=14
+            label boxname1 style=ink size=15 x=28 y=3
+            label boxnote1 style=second size=14 x=200 y=4
+          button box2 style=entry anchor=left|right x=0 y=160 w=0 h=24 visible=false
+            panel boxmark2 style=rim x=4 y=5 w=14 h=14
+            label boxname2 style=ink size=15 x=28 y=3
+            label boxnote2 style=second size=14 x=200 y=4
+          button box3 style=entry anchor=left|right x=0 y=184 w=0 h=24 visible=false
+            panel boxmark3 style=rim x=4 y=5 w=14 h=14
+            label boxname3 style=ink size=15 x=28 y=3
+            label boxnote3 style=second size=14 x=200 y=4
+          button box4 style=entry anchor=left|right x=0 y=208 w=0 h=24 visible=false
+            panel boxmark4 style=rim x=4 y=5 w=14 h=14
+            label boxname4 style=ink size=15 x=28 y=3
+            label boxnote4 style=second size=14 x=200 y=4
+          button box5 style=entry anchor=left|right x=0 y=232 w=0 h=24 visible=false
+            panel boxmark5 style=rim x=4 y=5 w=14 h=14
+            label boxname5 style=ink size=15 x=28 y=3
+            label boxnote5 style=second size=14 x=200 y=4
+  panel owner style=clear x=0 y=0 w=248 h=28 visible=false
+    label owner.name style=ink size=16 x=12 y=5
+    label owner.note style=second size=14 anchor=northeast x=-12 y=7
+  button lines style=card beside=line air=4 w=200 h=106 z=9 visible=false
+    button line0 style=entry size=16 x=4 y=4 w=192 h=30 visible=false
+    button line1 style=entry size=16 x=4 y=38 w=192 h=30 visible=false
+    button line2 style=entry size=16 x=4 y=72 w=192 h=30 visible=false
+    button line3 style=entry size=16 x=4 y=106 w=192 h=30 visible=false
+    button line4 style=entry size=16 x=4 y=140 w=192 h=30 visible=false
+    button line5 style=entry size=16 x=4 y=174 w=192 h=30 visible=false
+    button line6 style=entry size=16 x=4 y=208 w=192 h=30 visible=false
+    button line7 style=entry size=16 x=4 y=242 w=192 h=30 visible=false
+    button line8 style=entry size=16 x=4 y=276 w=192 h=30 visible=false
+  button sourcecard style=card anchor=center w=680 h=420 z=10 modal=true visible=false
+    label sourcename style=ink size=22 x=24 y=20
+    label sourcenote style=muted size=14 x=24 y=52
+    label sourceaddress style=muted size=14 x=24 y=80
+    field source style=paper size=17 pad=6 x=24 y=100 w=440 h=30
+    button side style=place size=16 x=472 y=100 w=88 h=30
+    button find style=place size=16 x=568 y=100 w=88 h=30
+    list branches style=box x=24 y=144 w=632 h=176 pitch=28 mark=selected plain=leaf pattern=owner
+    label sourcestate style=muted size=15 x=24 y=332
+    button sourcedrop style=place size=16 anchor=southwest x=24 y=-24 w=120 h=34 visible=false
+    button sourceadd style=call size=16 anchor=southeast x=-184 y=-24 w=150 h=34
+    button sourceclose style=place size=16 anchor=southeast x=-24 y=-24 w=150 h=34

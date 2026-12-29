@@ -6,15 +6,18 @@
 
 namespace LAUNCHER::EDITION {
 namespace {
-constexpr STRING::Hot HIDDEN[] = {
-  IDS::STORE, IDS::GENERAL, IDS::CORE, IDS::LINEBOX, IDS::GEAR, IDS::PUPDATE};
+using RAIL::document;
 
-void crest() {
-  GUI::set(document, IDS::CREST, GUI::Text{name});
-  const Float room = GUI::GET::extent(document, IDS::BOARD).w;
+constexpr STRING::Hot CREST = "crestnote";
+constexpr STRING::Hot BOARD = "crest";
+constexpr STRING::Hot ISLANDS = "side.islands";
+
+void crest(const String &text) {
+  GUI::set(document, CREST, GUI::Text{text});
+  const Float room = GUI::GET::extent(document, BOARD).w;
   const Float reach =
-    LAUNCHER::GET::advance(IDS::CREST) * static_cast<Float>(name.size());
-  slide(IDS::CREST, std::max((room - reach) / 2, 0.0f));
+    LAUNCHER::GET::advance(document, CREST) * static_cast<Float>(text.size());
+  slide(document, CREST, std::max((room - reach) / 2, 0.0f));
 }
 }  // namespace
 }  // namespace LAUNCHER::EDITION
@@ -25,17 +28,11 @@ void LAUNCHER::EDITION::read() {
   String line, key, value;
   while (std::getline(in, line))
     if (STRING::pair(line, key, value) && key == NAME) name = value;
-  if (GET::limited()) showing = IDS::MAIN;
 }
 
 auto LAUNCHER::EDITION::GET::limited() -> Flag { return !name.empty(); }
 
 void LAUNCHER::EDITION::refresh() {
-  if (!GET::limited()) return;
-  for (STRING::Hot id : HIDDEN)
-    GUI::set(document, id, GUI::Visibility{false});
-  crest();
-  auto seat = GUI::GET::position(document, IDS::BROWSER);
-  seat.y = 0;
-  GUI::set(document, IDS::BROWSER, seat);
+  show(document, CREST, GET::limited() || !MARK::GET::drawable());
+  crest(GET::limited() ? name : TEXT::get(ISLANDS));
 }

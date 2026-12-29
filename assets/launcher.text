@@ -1,0 +1,331 @@
+# side
+side.library name Library
+side.store name Store
+side.logs name Logs
+side.settings name Settings
+side.islands name Islands
+
+# card
+card.sample question Sample?
+card.sample.line notice Nothing is done
+card.sample.act name Take
+card.sample.keep name Keep
+
+# runs
+runs.starting notice Starting
+runs.running notice Running
+runs.closing notice Closing
+runs.stuck notice Not closing
+runs.fell notice Stopped unexpectedly
+runs.closed notice Closed
+runs.log name Show log
+runs.stop name Stop
+runs.end name End now
+runs.again name Start again
+
+# barred
+barred.running notice Close {} first
+barred.busy notice Updating
+barred.islands notice Updating Islands
+barred.unbuilt notice Not built
+
+# library
+library.empty notice No programs installed
+library.shop name Open Store
+library.launch name Launch
+library.another name Open another
+library.renew name Update
+library.clear name Clear
+library.version notice Version {}
+library.update notice Update to {}
+library.several notice {} copies running
+library.full notice Three copies already running
+
+# uninstall
+uninstall.offer name Uninstall
+uninstall.ask question Uninstall {}?
+uninstall.stays notice Files saved elsewhere stay
+uninstall.stays.sound notice Sessions and recordings stay
+uninstall.stays.pixels notice Pictures and palettes stay
+uninstall.stays.imaginarius notice Pictures stay
+uninstall.stays.goop notice Goop saves no files
+uninstall.act name Uninstall {}
+uninstall.keep name Keep {}
+uninstall.barred.source notice Part of source folder
+uninstall.refused notice Not uninstalled: close open files first
+uninstall.denied notice Not uninstalled: no write permission
+
+# endings
+stop.ask question Stop {}?
+stop.cost notice Unsaved work lost: save first
+stop.cost.sound notice Unsaved work kept until next launch
+stop.cost.pixels notice Unsaved work kept until next launch
+stop.cost.imaginarius notice Unsaved work kept until next launch
+stop.act name Stop {}
+stop.keep name Keep running
+end.ask question End {} now?
+end.cost notice Newest unsaved work at risk
+end.act name End {}
+end.keep name Keep waiting
+
+# back
+back.to name Go back to {}
+back.forth name Return to {}
+back.ask question Go back to {} {}?
+back.again question Return to {} {}?
+back.cost notice Newer files might not open
+back.stays notice {} kept as previous version
+back.keep name Keep {}
+back.refused notice Version unchanged: close open files first
+back.denied notice Version unchanged: no write permission
+back.islands name Go back to Islands {}
+back.islands.forth name Return to Islands {}
+back.islands.cost notice Launcher restarts
+back.islands.stranded notice {} needs newer Islands
+back.islands.several notice {} programs need newer Islands
+back.islands.waiting notice Waiting for programs to close: {}
+back.islands.preparing notice Preparing
+back.islands.offline notice Offline: connect, then try again
+back.islands.failed notice Islands unchanged: try again
+
+# store
+store.head.name name Program
+store.head.held name Installed
+store.head.offered name Available
+store.head.state name Status
+store.act.install name Install
+store.act.update name Update
+store.act.cancel name Cancel
+store.act.retry name Retry
+store.act.uninstall name Uninstall
+store.versions notice {}, {} available
+store.available notice {} available
+store.ready notice Update available
+store.current notice Up to date
+store.absent notice Not installed
+store.compiled notice Install takes minutes
+store.elsewhere notice Linux only
+store.refused notice Not for this Islands version
+store.reaching notice Connecting
+store.unanswered notice No answer from Store
+store.failed notice Failed: see log
+store.step.asking notice Connecting
+store.step.fetching notice Downloading
+store.step.checking notice Verifying
+store.step.compiling notice Building: takes minutes
+store.step.placing notice Installing
+store.step.restarting notice Restarting launcher
+
+# known
+known.asking notice Checking for updates
+known.today notice Checked today at {}
+known.on notice Checked {} {}
+known.offline.today notice Offline: last checked today at {}
+known.offline.on notice Offline: last checked {} {}
+known.offline.never notice Offline: never checked
+known.again name Check again
+month.1 name January
+month.2 name February
+month.3 name March
+month.4 name April
+month.5 name May
+month.6 name June
+month.7 name July
+month.8 name August
+month.9 name September
+month.10 name October
+month.11 name November
+month.12 name December
+
+# queue
+queue.waiting notice Queued, number {}
+queue.fetching notice Downloading, {} of {} MB
+queue.fetched notice Downloading, {} MB
+queue.parked notice Waiting for {} to close
+queue.elder notice Waiting for other launcher to close
+failed.network notice Download stopped: check connection
+failed.absent notice No download for this computer
+failed.damaged notice Download damaged: retry
+failed.disk notice Download not saved: check disk space
+failed.refused notice Not for this Islands version
+failed.compile notice Building failed: see log
+failed.files notice Not updated: close open files, retry
+failed.twice notice Interrupted twice: retry
+failed.islands notice Islands unchanged: retry
+
+# everything
+everything.all name Update all
+everything.restart name Update all and restart
+everything.count name Store {}
+everything.islands notice Launcher, runs all programs
+everything.ready notice Update available: launcher restarts
+everything.needs notice Updates Islands too: launcher restarts
+everything.beyond notice Needs Islands {}
+everything.behind notice Waiting for Islands update
+everything.closing.one notice Waiting for {} to close
+everything.closing notice Waiting for {} programs to close
+everything.exchange notice Restarting launcher
+everything.finished notice Updated
+
+# logs
+logs.empty notice No logs yet: launch a program
+logs.side name Logs {}
+logs.copy notice {} {}
+logs.subject notice {} {}
+logs.close name ×
+logs.newest name Newest lines
+logs.lineless notice No lines yet
+logs.missing notice No log file
+logs.partial notice {}, newest 1 MB
+
+# copied
+copied.act name Copy log
+copied.done name Copied
+copied.failed name Not copied
+copied.folder name Open folder
+copied.refused name Not opened
+copied.program notice {}: {}
+copied.versions notice Islands {}, launcher {}
+copied.windows notice Windows {}, build {}
+copied.file notice {}, {}
+copied.cut notice {} KB left out here
+
+# settings
+settings.theme name Theme
+settings.ground name Background
+settings.solid name Solid panels
+settings.release name Release
+settings.check name Check for updates
+settings.previous name Keep previous version
+settings.islands name Islands
+settings.system name System
+settings.light name Light
+settings.dark name Dark
+settings.moving name Moving
+settings.still name Still
+settings.on name On
+settings.off name Off
+settings.stable name Stable
+settings.latest name Latest
+settings.theme.note notice Programs follow unless set otherwise
+settings.follows notice Following system
+settings.release.note notice Latest: newer, less tested
+settings.release.source notice Own source: {}
+settings.check.note notice When launcher opens
+settings.previous.note notice Lets programs go back after updates
+settings.previous.ask question Delete previous versions?
+settings.previous.cost.one notice {} loses previous version
+settings.previous.cost notice {} programs lose previous versions
+settings.previous.act name Delete
+settings.previous.keep name Keep
+settings.islands.note notice Beta {}, launcher {}
+settings.islands.edition notice {}, made with Islands Beta {}
+settings.answered notice Store error {}: try later
+settings.foreign notice Download damaged: try again
+settings.unwritten notice Download not saved, check disk space: {}
+
+# advanced
+advanced.name name Advanced
+advanced.note notice Core programs, releases, sources, options
+advanced.closed name +
+advanced.opened name -
+advanced.core notice Core
+advanced.added notice Added
+advanced.add name Add program
+advanced.forget name Remove from Store
+advanced.line name Release: {}
+advanced.follow row As Islands
+advanced.sources name Sources
+advanced.forgotten notice Removed from Store
+advanced.stays notice Removed from Store: program stays installed
+
+# source
+source.add name Add program
+source.of name Sources of {}
+source.note notice Runs unchecked: add trusted addresses only
+source.address name Address
+source.folder name Folder
+source.web name Web
+source.find name Find
+source.act name Add
+source.remove name Remove
+source.close name Close
+source.held notice Listed
+source.finding notice Looking for branches
+source.found notice New branches: {}
+source.none notice No new branches
+source.unanswered notice No answer: check address, connection
+source.elsewhere notice Branches: Linux only
+source.empty notice Address needed
+source.added notice Added to Store
+source.listed notice Already in Store
+source.unseated notice Not added: repository name not allowed
+source.kept notice Branch added
+source.taken notice Branch already listed
+source.several notice Six branches already listed
+
+# edition
+
+# menu
+menu.library row Show in Library
+menu.settings row Show in Settings
+menu.close row Close tab
+menu.unstarted notice No log yet
+menu.absent notice Not installed
+menu.part notice Part of Islands
+
+# tip
+tip.library tooltip Show your installed programs
+tip.store tooltip Install and update programs
+tip.logs tooltip Read what each program writes
+tip.logs.fell tooltip Read the log of the program that stopped unexpectedly
+tip.settings tooltip Change theme, background and release
+tip.launch tooltip Start this program
+tip.another tooltip Start one more copy and keep the others running
+tip.update tooltip Download the new version and replace this one
+tip.back tooltip Switch to the kept version and keep this one
+tip.uninstall tooltip Remove this program from the computer and keep your files
+tip.log tooltip Read what this program wrote
+tip.stop tooltip Ask this program to close
+tip.end tooltip Close this program without waiting for it
+tip.again tooltip Start this program once more
+tip.clear tooltip Hide this line and keep the log
+tip.ask tooltip Look for new versions now
+tip.all tooltip Download and install every new version in turn
+tip.install tooltip Download this program into the Library
+tip.cancel tooltip Stop here and leave everything as it was
+tip.retry tooltip Download and install again from the beginning
+tip.tab tooltip Close this tab and keep the log file
+tip.copy tooltip Put the whole log, the versions and the system on the clipboard
+tip.folder tooltip Show the log files in the file manager
+tip.newest tooltip Go to the end of the log
+tip.solid tooltip Hide the background behind the panels
+tip.clear.panels tooltip Let the background show through the panels
+tip.add tooltip Give the address of a program the Store does not offer
+tip.sources tooltip Choose where this program comes from
+tip.line tooltip Choose which release this program follows
+tip.forget tooltip Forget this address and leave the program installed
+tip.side tooltip Switch between a web address and a folder
+tip.find tooltip Look for branches at this address
+tip.close tooltip Return to Settings
+tip.dark tooltip Switch to the dark theme
+tip.light tooltip Switch to the light theme
+tip.shrink tooltip Minimise the window
+tip.swell tooltip Maximise the window
+tip.restore tooltip Restore the window to its previous size
+tip.leave tooltip Close the launcher and leave programs running
+
+# key
+key.library key Ctrl+1
+key.store key Ctrl+2
+key.logs key Ctrl+3
+key.settings key Ctrl+4
+key.launch key Enter
+key.newest key End
+key.close key Esc
+
+# beams
+beams.name notice Updating Islands
+beams.share notice {}%
+beams.cancel name Cancel update
+beams.hide name Hide

@@ -3,7 +3,6 @@
 #include <filesystem>
 
 #include <cartridge/relations.hpp>
-#include <common/platform/selection.hpp>
 
 #include "../cartridge.hpp"
 
@@ -36,6 +35,7 @@ auto building(const Offer &offer) -> String {
 }
 
 auto restarted(Offer &offer) -> Flag {
+  KEPT::flush();
   if (RELATIONS::start(ISLAND_NAME, offer.repository) != 0) return false;
   std::raise(SIGTERM);
   return true;
@@ -44,24 +44,21 @@ auto restarted(Offer &offer) -> Flag {
 }  // namespace LAUNCHER::LINE
 
 auto LAUNCHER::LINE::GET::cloned() -> Flag {
-#if SR_PLATFORM == SR_WINDOWS
-  return false;
-#else
   std::error_code slip;
-  return fs::is_directory(fs::path(SEAT) / CLONE, slip);
-#endif
+  return STORE::ASSET::compiles() &&
+         fs::is_directory(fs::path(SEAT) / CLONE, slip);
 }
 
 auto LAUNCHER::LINE::GET::steps() -> const Vector<STORE::Step> & {
   static const Vector<STORE::Step> walk = {
     {STORE::FETCHING, fetching, STORE::ended},
-    {STORE::BUILDING, building, STORE::ended},
+    {STORE::COMPILING, building, STORE::ended},
     {RESTARTING, STORE::quiet, restarted}};
   return walk;
 }
 
 void LAUNCHER::LINE::follow() {
-  offer = {.repository = SEAT, .leaf = SEAT};
-  if (GET::installed()) return STORE::run(offer, GET::checks());
+  offer = {.repository = SEAT, .leaf = ITEM};
+  if (GET::installed()) return check();
   if (GET::cloned()) STORE::run(offer, GET::steps());
 }

@@ -1,0 +1,84 @@
+style=assets/islands.gui
+style=styles.gui
+
+panel root style=clear anchor=stretch visible=false
+  panel page style=clear x=304 y=40 w=960 h=744
+    panel programs style=sheet anchor=top|bottom x=0 y=0 w=272 h=0
+      list tree style=clear anchor=stretch x=8 y=8 w=8 h=8 pitch=48 pad=4 mark=selected plain=leaf pattern=program
+      panel tick0 style=line x=0 y=0 w=7 h=1 visible=false
+      panel tick1 style=line x=0 y=0 w=7 h=1 visible=false
+      panel tick2 style=line x=0 y=0 w=7 h=1 visible=false
+      panel tick3 style=line x=0 y=0 w=7 h=1 visible=false
+      panel tick4 style=line x=0 y=0 w=7 h=1 visible=false
+      panel tick5 style=line x=0 y=0 w=7 h=1 visible=false
+      panel tick6 style=line x=0 y=0 w=7 h=1 visible=false
+      panel tick7 style=line x=0 y=0 w=7 h=1 visible=false
+      panel tick8 style=line x=0 y=0 w=7 h=1 visible=false
+      panel tick9 style=line x=0 y=0 w=7 h=1 visible=false
+      panel tick10 style=line x=0 y=0 w=7 h=1 visible=false
+      panel tick11 style=line x=0 y=0 w=7 h=1 visible=false
+      panel tick12 style=line x=0 y=0 w=7 h=1 visible=false
+      panel tick13 style=line x=0 y=0 w=7 h=1 visible=false
+      panel tick14 style=line x=0 y=0 w=7 h=1 visible=false
+      panel tick15 style=line x=0 y=0 w=7 h=1 visible=false
+      panel tick16 style=line x=0 y=0 w=7 h=1 visible=false
+      panel tick17 style=line x=0 y=0 w=7 h=1 visible=false
+      panel tick18 style=line x=0 y=0 w=7 h=1 visible=false
+      panel tick19 style=line x=0 y=0 w=7 h=1 visible=false
+      panel tick20 style=line x=0 y=0 w=7 h=1 visible=false
+      panel tick21 style=line x=0 y=0 w=7 h=1 visible=false
+      panel tick22 style=line x=0 y=0 w=7 h=1 visible=false
+      panel tick23 style=line x=0 y=0 w=7 h=1 visible=false
+      panel rule0 style=line x=0 y=0 w=1 h=0 visible=false
+      panel rule1 style=line x=0 y=0 w=1 h=0 visible=false
+      panel rule2 style=line x=0 y=0 w=1 h=0 visible=false
+      panel rule3 style=line x=0 y=0 w=1 h=0 visible=false
+      panel rule4 style=line x=0 y=0 w=1 h=0 visible=false
+      panel rule5 style=line x=0 y=0 w=1 h=0 visible=false
+      panel rule6 style=line x=0 y=0 w=1 h=0 visible=false
+      panel rule7 style=line x=0 y=0 w=1 h=0 visible=false
+      panel rule8 style=line x=0 y=0 w=1 h=0 visible=false
+      panel rule9 style=line x=0 y=0 w=1 h=0 visible=false
+      panel rule10 style=line x=0 y=0 w=1 h=0 visible=false
+      panel rule11 style=line x=0 y=0 w=1 h=0 visible=false
+    panel program style=clear w=256 h=48 visible=false
+      panel program.mark style=mark x=12 y=19 w=10 h=10 round=true visible=false
+      label program.name style=ink size=17 x=32 y=6
+      label program.note style=muted size=14 x=32 y=27
+    panel chosen style=sheet anchor=left|right x=288 y=0 w=0 h=268 clip=true visible=false
+      label pname style=ink size=28 x=24 y=20
+      image plogo x=24 y=60 w=240 h=64 visible=false
+      image ppreview x=24 y=60 w=620 h=388 visible=false
+      label pversion style=muted size=16 x=24 y=66
+      button pback style=place size=16 x=240 y=60 w=212 h=28 visible=false
+      label psummary style=ink size=17 wrap=60 x=24 y=96
+      label pstate style=muted size=15 x=24 y=150 visible=false
+      bar pprogress style=gauge x=24 y=170 w=360 h=4 fraction=0 visible=false
+      label pbarred style=muted size=14 anchor=northeast x=-24 y=150 visible=false
+      button launch style=call size=20 x=24 y=182 w=180 h=48
+      button pupdate style=place size=17 x=216 y=182 w=120 h=48 visible=false
+      button uninstall style=place size=17 anchor=northeast x=-24 y=188 w=120 h=36 visible=false
+      panel run0 style=box anchor=left|right x=24 y=220 w=24 h=32 visible=false
+        panel runmark0 style=mark x=8 y=11 w=10 h=10 round=true
+        label runstate0 style=ink size=15 x=28 y=7
+        label runname0 style=ink size=15 x=28 y=25 visible=false
+        button runfirst0 style=place size=15 anchor=northeast x=-212 y=2 w=132 h=28 visible=false
+        button runsecond0 style=place size=15 anchor=northeast x=-72 y=2 w=132 h=28 visible=false
+        button runclear0 style=place size=15 anchor=northeast x=0 y=2 w=64 h=28 visible=false
+      panel run1 style=box anchor=left|right x=24 y=256 w=24 h=32 visible=false
+        panel runmark1 style=mark x=8 y=11 w=10 h=10 round=true
+        label runstate1 style=ink size=15 x=28 y=7
+        label runname1 style=ink size=15 x=28 y=25 visible=false
+        button runfirst1 style=place size=15 anchor=northeast x=-212 y=2 w=132 h=28 visible=false
+        button runsecond1 style=place size=15 anchor=northeast x=-72 y=2 w=132 h=28 visible=false
+        button runclear1 style=place size=15 anchor=northeast x=0 y=2 w=64 h=28 visible=false
+      panel run2 style=box anchor=left|right x=24 y=292 w=24 h=32 visible=false
+        panel runmark2 style=mark x=8 y=11 w=10 h=10 round=true
+        label runstate2 style=ink size=15 x=28 y=7
+        label runname2 style=ink size=15 x=28 y=25 visible=false
+        button runfirst2 style=place size=15 anchor=northeast x=-212 y=2 w=132 h=28 visible=false
+        button runsecond2 style=place size=15 anchor=northeast x=-72 y=2 w=132 h=28 visible=false
+        button runclear2 style=place size=15 anchor=northeast x=0 y=2 w=64 h=28 visible=false
+    panel empty style=sheet anchor=center w=480 h=120 visible=false
+      label emptyline style=ink size=17 x=24 y=24
+      button emptyopen style=call size=17 anchor=southwest x=24 y=-20 w=160 h=36

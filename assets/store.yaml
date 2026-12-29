@@ -1,9 +1,13 @@
 cartridges:
   - repository: https://github.com/ian-miller-gz/islands-sound
+    name: Cantifex
     description: Digital Audio Workstation
   - repository: https://github.com/ian-miller-gz/islands-pixels
+    name: Pixelarious
     description: Pixel art editor
   - repository: https://github.com/ian-miller-gz/islands-imaginarius
+    name: Imaginarius
     description: Photo and image editor
   - repository: https://github.com/ian-miller-gz/islands-goop
+    name: Goop
     description: Shader sketchpad

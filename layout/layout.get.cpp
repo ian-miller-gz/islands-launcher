@@ -3,52 +3,82 @@
 
 #include "../cartridge.hpp"
 
-auto LAUNCHER::GET::columns(Whole depth) -> Whole {
-  const Float size = GUI::GET::style(document, STYLES::LEAF).size;
-  const Float advance =
-    GFX::TEXT::GET::advance(size > 0 ? size / GFX::TEXT::EM : 1.0f);
-  const Float step = static_cast<Float>(depth) * INDENT;
-  const Float sheet = GUI::GET::extent(document, IDS::SHEET).w -
-                      GUI::GET::position(document, IDS::SHEET).x;
-  const Float width =
-    GUI::GET::measured(document, IDS::TREE).w - NAME * 2 - step - sheet;
-  if (advance <= 0 || width <= 0) return 0;
-  return static_cast<Whole>(width / advance);
+auto LAUNCHER::pressed(std::span<const Click> clicks, const String &id)
+  -> Flag {
+  for (const Click &click : clicks)
+    if (id == click.id) return click.run(), true;
+  return false;
 }
 
-auto LAUNCHER::GET::advance(const String &label) -> Float {
+auto LAUNCHER::pressed(std::span<const Bank> banks, const String &id) -> Flag {
+  for (const Bank &bank : banks)
+    for (Whole at = 0; at < bank.count; at += 1)
+      if (id == cell(bank.name, at)) return bank.run(at), true;
+  return false;
+}
+
+auto LAUNCHER::cell(STRING::Hot bank, Whole at) -> String {
+  return String(bank) + std::to_string(at);
+}
+
+auto LAUNCHER::item(STRING::Hot list, Whole at) -> String {
+  return String(list) + "." + std::to_string(at);
+}
+
+void LAUNCHER::show(GUI::Handle document, const String &id, Flag on) {
+  GUI::set(document, id.c_str(), GUI::Visibility{on});
+}
+
+void LAUNCHER::slide(GUI::Handle document, STRING::Hot id, Float x) {
+  auto position = GUI::GET::position(document, id);
+  position.x = x;
+  GUI::set(document, id, position);
+}
+
+void LAUNCHER::lower(GUI::Handle document, STRING::Hot id, Float y) {
+  auto position = GUI::GET::position(document, id);
+  position.y = y;
+  GUI::set(document, id, position);
+}
+
+void LAUNCHER::span(
+  GUI::Handle document, STRING::Hot id, Float y, Float height) {
+  lower(document, id, y);
+  auto extent = GUI::GET::extent(document, id);
+  extent.h = height;
+  GUI::set(document, id, extent);
+}
+
+void LAUNCHER::fill(
+  GUI::Handle document, STRING::Hot list, const Vector<String> &texts) {
+  GUI::set(document, list, GUI::Rows{texts.size()});
+  const Whole first = GUI::GET::first(document, list);
+  const Whole window = GUI::GET::window(document, list);
+  for (Whole at = 0; at < window && first + at < texts.size(); at += 1)
+    GUI::set(
+      document, item(list, at).c_str(),
+      GUI::Text{GET::plain(texts[first + at])});
+}
+
+auto LAUNCHER::GET::advance(GUI::Handle document, const String &label)
+  -> Float {
   const Float size = GUI::GET::size(document, label.c_str());
   return GFX::TEXT::GET::advance(size > 0 ? size / GFX::TEXT::EM : 1.0f);
 }
 
-auto LAUNCHER::GET::fitted(const String &label, const String &text, Float room)
+auto LAUNCHER::GET::fitted(
+  GUI::Handle document, const String &label, const String &text, Float room)
   -> String {
-  const Float step = advance(label);
-  if (step <= 0) return plain(text);
-  const Whole columns = room > 0 ? static_cast<Whole>(room / step) : 0;
-  return columns ? shortened(text, columns) : String();
-}
-
-auto LAUNCHER::GET::picked() -> Whole {
-  if (chosen.empty()) return ISLANDS::SELECT::NONE;
-  for (Whole at = 0; at < entries.size(); at += 1)
-    if (entries[at].directory == chosen) return at;
-  return ISLANDS::SELECT::NONE;
-}
-
-auto LAUNCHER::GET::noticing() -> Flag {
-  return GUI::GET::visibility(document, IDS::NOTICE);
-}
-
-auto LAUNCHER::GET::setting() -> Flag {
-  return GUI::GET::visibility(document, IDS::SETUP);
+  const Whole most = columns(document, label, room);
+  return most ? shortened(text, most) : String();
 }
 
 auto LAUNCHER::GET::plain(const String &text) -> String {
+  constexpr Whole PLAIN = 0x80;
   String run;
   Flag folded = false;
   for (const Char letter : text) {
-    const Flag wide = static_cast<unsigned char>(letter) >= 0x80;
+    const Flag wide = octet(letter) >= PLAIN;
     if (wide && folded) continue;
     run += wide ? '-' : letter;
     folded = wide;
@@ -63,9 +93,4 @@ auto LAUNCHER::GET::shortened(const String &text, Whole columns) -> String {
   if (!columns || run.size() <= columns) return run;
   if (columns <= CUT) return run.substr(0, columns);
   return run.substr(0, columns - CUT) + MARK;
-}
-
-auto LAUNCHER::GET::area(const Area &area) -> String {
-  const String directory = area.directory;
-  return directory == HOME ? STORE::GET::home() : directory;
 }

@@ -1,26 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
-#include <chrono>
 #include <filesystem>
-#include <format>
 
 #include <cartridge.hpp>
 
 #include "../cartridge.hpp"
+#include "catalog.internal.hpp"
 
 namespace fs = std::filesystem;
-using Minutes = std::chrono::minutes;
-
-static auto changed(const String &directory) -> String {
-  std::error_code ec;
-  fs::file_time_type newest = fs::file_time_type::min();
-  for (const auto &at : fs::directory_iterator(directory, ec))
-    if (!at.is_directory() && at.last_write_time(ec) > newest)
-      newest = at.last_write_time(ec);
-  if (newest == fs::file_time_type::min()) return {};
-  const auto clocked = std::chrono::file_clock::to_sys(newest);
-  return std::format("{:%Y-%m-%d %H:%M}", std::chrono::floor<Minutes>(clocked));
-}
 
 static auto stated(const CARTRIDGE::Manifest &manifest, STRING::Hot key)
   -> String {
@@ -33,43 +20,11 @@ void LAUNCHER::identify(Entry &entry) {
     CARTRIDGE::MANIFEST::read(entry.directory);
   if (!manifest.name.empty()) entry.name = manifest.name;
   entry.summary = ::stated(manifest, "summary");
-  entry.author = ::stated(manifest, "author");
   entry.release = ::stated(manifest, "release");
   std::error_code ec;
   entry.built =
     !manifest.entry.empty() &&
     fs::exists(CARTRIDGE::MANIFEST::entry(entry.directory, manifest), ec);
-  entry.updated = ::changed(entry.directory);
-}
-
-static auto lowered(Char letter) -> Char {
-  return static_cast<Char>(std::tolower(static_cast<unsigned char>(letter)));
-}
-
-static auto before(const String &left, const String &right) -> Flag {
-  Whole here = 0, there = 0;
-  while (here < left.size() && there < right.size()) {
-    if (std::isdigit(left[here]) && std::isdigit(right[there])) {
-      Whole first = 0, second = 0;
-      for (; here < left.size() && std::isdigit(left[here]); here += 1)
-        first = first * 10 + static_cast<Whole>(left[here] - '0');
-      for (; there < right.size() && std::isdigit(right[there]); there += 1)
-        second = second * 10 + static_cast<Whole>(right[there] - '0');
-      if (first != second) return first < second;
-      continue;
-    }
-    const Char first = ::lowered(left[here]), second = ::lowered(right[there]);
-    if (first != second) return first < second;
-    here += 1;
-    there += 1;
-  }
-  return left.size() - here < right.size() - there;
-}
-
-static auto ordered(const LAUNCHER::Entry &left, const LAUNCHER::Entry &right)
-  -> Flag {
-  if (left.bundle != right.bundle) return right.bundle;
-  return ::before(left.name, right.name);
 }
 
 static auto manifested(const fs::path &directory) -> Flag {
@@ -112,21 +67,7 @@ auto LAUNCHER::list(const String &directory, Whole depth) -> Vector<Entry> {
     rows.push_back(std::move(entry));
   }
   ::parted(rows);
-  std::sort(rows.begin(), rows.end(), ::ordered);
+  std::sort(rows.begin(), rows.end(), ordered);
   if (!rows.empty()) rows.back().last = true;
   return rows;
-}
-
-static auto entry(const String &path) -> LAUNCHER::Entry {
-  LAUNCHER::Entry row{.name = path, .directory = path};
-  row.bundle = ::manifested(path);
-  if (row.bundle) LAUNCHER::identify(row);
-  return row;
-}
-
-void LAUNCHER::scan() {
-  GUI::set(document, IDS::TREE, GUI::Cursor{0});
-  GUI::set(document, IDS::TREE, GUI::Scroll{0});
-  chosen.clear();
-  entries = list(location, 0);
 }

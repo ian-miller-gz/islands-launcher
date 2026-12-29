@@ -1,8 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <filesystem>
-
-#include <common/platform/selection.hpp>
-
 #include "../cartridge.hpp"
 
 using LAUNCHER::STORE::Offer;
@@ -14,15 +10,19 @@ constexpr STRING::Hot DONE = "[reach] done";
 SHELL::OS::Process shell;
 Whole at = ISLANDS::SELECT::NONE;
 String tip;
+Float sought = -KNOWN::FRESH;
 
 auto pending() -> Whole {
-  namespace STORE = LAUNCHER::STORE;
-  for (Whole row = 0; row < STORE::offers.size(); row += 1)
-    if (
-      STORE::GET::reached(STORE::offers[row]) &&
-      STORE::offers[row].state == STORE::REACHING)
-      return row;
+  for (Whole row = 0; row < offers.size(); row += 1)
+    if (offers[row].reaching) return row;
   return ISLANDS::SELECT::NONE;
+}
+
+void answered(Offer &offer, KNOWN::Answer answer) {
+  offer.reaching = false;
+  if (answer != KNOWN::Answer::SERVED) sought = -KNOWN::FRESH;
+  KNOWN::take(offer, answer, GET::staging(offer));
+  KNOWN::keep();
 }
 
 auto command(const Offer &offer) -> String {
@@ -32,14 +32,12 @@ auto command(const Offer &offer) -> String {
 }
 
 void open(Whole row) {
-  LAUNCHER::STORE::WORK::open(shell);
-  if (!SHELL::OS::PROCESS::running(shell)) {
-    LAUNCHER::STORE::offers[row].state = LAUNCHER::STORE::UNREACHED;
-    return;
-  }
+  WORK::open(shell);
+  if (!SHELL::OS::PROCESS::running(shell))
+    return answered(offers[row], KNOWN::Answer::NONE);
   at = row;
   tip.clear();
-  SHELL::OS::PROCESS::feed(shell, command(LAUNCHER::STORE::offers[row]));
+  SHELL::OS::PROCESS::feed(shell, command(offers[row]));
 }
 
 auto code() -> Whole {
@@ -54,38 +52,30 @@ auto code() -> Whole {
 }
 
 void close(Whole status) {
-  LAUNCHER::STORE::WORK::close(shell);
+  WORK::leave(shell, {});
   const Whole row = at;
   at = ISLANDS::SELECT::NONE;
-  if (row >= LAUNCHER::STORE::offers.size()) return;
-  Offer &offer = LAUNCHER::STORE::offers[row];
-  if (status) {
-    offer.state = LAUNCHER::STORE::UNREACHED;
-    return;
-  }
-  offer.state.clear();
-  offer.tip = tip;
-  LAUNCHER::STORE::verify(offer);
-  LAUNCHER::STORE::claim();
+  if (row >= offers.size()) return;
+  if (status == 0) offers[row].tip = tip;
+  answered(
+    offers[row], status == 0 ? KNOWN::Answer::SERVED : KNOWN::Answer::ABSENT);
 }
 }  // namespace
 }  // namespace LAUNCHER::STORE
 
 void LAUNCHER::STORE::desist() {
-  WORK::close(shell);
+  WORK::leave(shell, {});
   at = ISLANDS::SELECT::NONE;
 }
 
-#if SR_PLATFORM == SR_WINDOWS
-void LAUNCHER::STORE::reach() {
-  const Whole row = pending();
-  if (row == ISLANDS::SELECT::NONE) return;
-  Offer &offer = offers[row];
-  offer.state.clear();
-  if (report(offer)) verify(offer);
-  claim();
+void LAUNCHER::STORE::seek() {
+  const Float now = CLOCK::GET::elapsed();
+  if (now - sought < KNOWN::FRESH) return;
+  sought = now;
+  for (const Offer &offer : offers)
+    if (GET::probed(offer)) KNOWN::ask(offer.leaf);
 }
-#else
+
 void LAUNCHER::STORE::reach() {
   if (at == ISLANDS::SELECT::NONE) {
     const Whole row = pending();
@@ -96,4 +86,3 @@ void LAUNCHER::STORE::reach() {
   const Whole status = code();
   if (status != ISLANDS::SELECT::NONE) close(status);
 }
-#endif

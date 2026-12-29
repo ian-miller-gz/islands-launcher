@@ -3,7 +3,6 @@
 #include <logger.hpp>
 
 #include <cartridge.hpp>
-#include <common/platform/selection.hpp>
 
 #include "../cartridge.hpp"
 
@@ -16,10 +15,6 @@ constexpr STRING::Hot CATEGORY = "~/launcher/store";
 constexpr STRING::Hot SOURCE = "cartridge.cpp";
 
 using LAUNCHER::STORE::GET::staging;
-
-auto placed(const Offer &offer) -> String {
-  return (fs::path(LAUNCHER::STORE::GET::home()) / offer.leaf).string();
-}
 
 auto cloning(const Offer &offer) -> String {
   if (offer.packed) return {};
@@ -47,32 +42,21 @@ auto checked(Offer &offer) -> Flag {
   const String home = staging(offer);
   const CARTRIDGE::Manifest manifest = CARTRIDGE::MANIFEST::read(home);
   std::error_code slip;
+  if (!fitted(offer)) return false;
   return manifest.name == offer.name && manifest.entry == offer.entry &&
-         manifest.version == CARTRIDGE::VERSION && fitted(offer) &&
+         manifest.version == CARTRIDGE::VERSION &&
          fs::exists(fs::path(home) / SOURCE, slip) &&
          delivered(offer, home, manifest);
 }
 
-auto placing(Offer &offer) -> Flag {
-  const fs::path home = placed(offer);
-  std::error_code slip;
-  fs::remove_all(home, slip);
-  fs::create_directories(home.parent_path(), slip);
-  fs::rename(staging(offer), home, slip);
-  if (slip) {
-    fs::copy(staging(offer), home, fs::copy_options::recursive, slip);
-    fs::remove_all(staging(offer), slip);
-  }
-  return fs::exists(home / LAUNCHER::MANIFEST, slip);
-}
-
 auto confirmed(Offer &offer) -> Flag {
   LAUNCHER::STORE::installed(offer);
-  if (!offer.installed) return false;
-  offer.state = LAUNCHER::STORE::MARK;
+  if (!offer.installed)
+    return note(GET::placed(offer) + ": does not stand"), false;
   LAUNCHER::LINE::mark(offer.leaf, offer.tip);
+  LAUNCHER::BACK::forget(offer.leaf);
   LOGGER::get(CATEGORY).info(
-    "%s: installed %s", offer.leaf.c_str(), placed(offer).c_str());
+    "%s: installed %s", offer.leaf.c_str(), GET::placed(offer).c_str());
   LAUNCHER::scan();
   return true;
 }
@@ -84,26 +68,25 @@ auto LAUNCHER::STORE::quiet(const Offer &) -> String { return {}; }
 auto LAUNCHER::STORE::ended(Offer &) -> Flag { return true; }
 
 auto LAUNCHER::STORE::GET::steps() -> const Vector<Step> & {
-#if SR_PLATFORM == SR_WINDOWS
-  static const Vector<Step> walk = {
-    {REPORTING, quiet, report},
-    {VERIFYING, quiet, verify},
-    {FETCHING, quiet, ended, ASSET::wait},
-    {CHECKING, quiet, checked},
-    {PLACING, quiet, placing},
-    {CONFIRMING, quiet, confirmed},
+  static const Vector<Step> packed = {
+    {ASKING, quiet, ended, KNOWN::wait, FAULT::NETWORK},
+    {FETCHING, quiet, ended, ASSET::wait, FAULT::NETWORK},
+    {CHECKING, quiet, checked, nullptr, FAULT::REFUSED},
   };
-#else
-  static const Vector<Step> walk = {
-    {REPORTING, quiet, report},
-    {VERIFYING, quiet, verify},
-    {FETCHING, quiet, ended, ASSET::wait},
-    {FETCHING, cloning, ended},
-    {CHECKING, quiet, checked},
-    {BUILDING, building, ended},
-    {PLACING, quiet, placing},
-    {CONFIRMING, quiet, confirmed},
+  static const Vector<Step> compiled = {
+    packed[0],
+    packed[1],
+    {FETCHING, cloning, ended, nullptr, FAULT::NETWORK},
+    packed[2],
+    {COMPILING, building, ended, nullptr, FAULT::COMPILE},
   };
-#endif
+  return ASSET::compiles() ? compiled : packed;
+}
+
+auto LAUNCHER::STORE::GET::places() -> const Vector<Step> & {
+  static const Vector<Step> walk = {
+    {PLACING, quiet, PLACE::held, nullptr, FAULT::FILES},
+    {PLACING, quiet, confirmed, nullptr, FAULT::FILES},
+  };
   return walk;
 }

@@ -14,6 +14,7 @@ auto branch(const Offer &offer) -> String;
 auto origin(const Offer &offer) -> String;
 auto named(const Offer &offer) -> Flag;
 auto reached(const Offer &offer) -> Flag;
+auto probed(const Offer &offer) -> Flag;
 auto reaching() -> Flag;
 auto probe(const Offer &offer) -> String;
 auto clone(const Offer &offer, const String &home) -> String;

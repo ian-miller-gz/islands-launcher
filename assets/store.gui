@@ -1,0 +1,104 @@
+style=assets/islands.gui
+style=styles.gui
+
+panel root style=clear anchor=stretch visible=false
+  panel page style=clear x=304 y=40 w=960 h=744
+    panel table style=sheet x=0 y=0 w=960 h=684 clip=true
+      label checked style=muted size=15 x=24 y=22 visible=false
+      button again style=place size=16 anchor=northeast x=-284 y=12 w=132 h=36 visible=false
+      button all style=call size=17 anchor=northeast x=-24 y=12 w=248 h=36 visible=false
+      label headname style=muted size=14 x=24 y=64
+      label headheld style=muted size=14 x=296 y=64
+      label headoffered style=muted size=14 x=400 y=64
+      label headstate style=muted size=14 x=504 y=64
+      list turn style=clear x=0 y=92 w=960 h=576 pitch=64 pad=0 mark=trace plain=trace visible=false
+      panel rule0 style=line x=24 y=92 w=912 h=1 visible=false
+      panel row0 style=clear x=0 y=92 w=960 h=64 z=1 visible=false
+        label name0 style=ink size=17 x=24 y=10
+        label detail0 style=muted size=14 x=24 y=34
+        label held0 style=ink size=17 x=296 y=21
+        label offered0 style=ink size=17 x=400 y=21
+        label line0 style=muted size=14 x=400 y=42
+        label state0 style=muted size=15 x=504 y=22 wrap=32
+        bar gauge0 style=gauge x=504 y=52 w=288 h=4 fraction=0 visible=false
+        button act0 style=place size=17 anchor=northeast x=-24 y=14 w=128 h=36 visible=false
+      panel rule1 style=line x=24 y=156 w=912 h=1 visible=false
+      panel row1 style=clear x=0 y=156 w=960 h=64 z=1 visible=false
+        label name1 style=ink size=17 x=24 y=10
+        label detail1 style=muted size=14 x=24 y=34
+        label held1 style=ink size=17 x=296 y=21
+        label offered1 style=ink size=17 x=400 y=21
+        label line1 style=muted size=14 x=400 y=42
+        label state1 style=muted size=15 x=504 y=22 wrap=32
+        bar gauge1 style=gauge x=504 y=52 w=288 h=4 fraction=0 visible=false
+        button act1 style=place size=17 anchor=northeast x=-24 y=14 w=128 h=36 visible=false
+      panel rule2 style=line x=24 y=220 w=912 h=1 visible=false
+      panel row2 style=clear x=0 y=220 w=960 h=64 z=1 visible=false
+        label name2 style=ink size=17 x=24 y=10
+        label detail2 style=muted size=14 x=24 y=34
+        label held2 style=ink size=17 x=296 y=21
+        label offered2 style=ink size=17 x=400 y=21
+        label line2 style=muted size=14 x=400 y=42
+        label state2 style=muted size=15 x=504 y=22 wrap=32
+        bar gauge2 style=gauge x=504 y=52 w=288 h=4 fraction=0 visible=false
+        button act2 style=place size=17 anchor=northeast x=-24 y=14 w=128 h=36 visible=false
+      panel rule3 style=line x=24 y=284 w=912 h=1 visible=false
+      panel row3 style=clear x=0 y=284 w=960 h=64 z=1 visible=false
+        label name3 style=ink size=17 x=24 y=10
+        label detail3 style=muted size=14 x=24 y=34
+        label held3 style=ink size=17 x=296 y=21
+        label offered3 style=ink size=17 x=400 y=21
+        label line3 style=muted size=14 x=400 y=42
+        label state3 style=muted size=15 x=504 y=22 wrap=32
+        bar gauge3 style=gauge x=504 y=52 w=288 h=4 fraction=0 visible=false
+        button act3 style=place size=17 anchor=northeast x=-24 y=14 w=128 h=36 visible=false
+      panel rule4 style=line x=24 y=348 w=912 h=1 visible=false
+      panel row4 style=clear x=0 y=348 w=960 h=64 z=1 visible=false
+        label name4 style=ink size=17 x=24 y=10
+        label detail4 style=muted size=14 x=24 y=34
+        label held4 style=ink size=17 x=296 y=21
+        label offered4 style=ink size=17 x=400 y=21
+        label line4 style=muted size=14 x=400 y=42
+        label state4 style=muted size=15 x=504 y=22 wrap=32
+        bar gauge4 style=gauge x=504 y=52 w=288 h=4 fraction=0 visible=false
+        button act4 style=place size=17 anchor=northeast x=-24 y=14 w=128 h=36 visible=false
+      panel rule5 style=line x=24 y=412 w=912 h=1 visible=false
+      panel row5 style=clear x=0 y=412 w=960 h=64 z=1 visible=false
+        label name5 style=ink size=17 x=24 y=10
+        label detail5 style=muted size=14 x=24 y=34
+        label held5 style=ink size=17 x=296 y=21
+        label offered5 style=ink size=17 x=400 y=21
+        label line5 style=muted size=14 x=400 y=42
+        label state5 style=muted size=15 x=504 y=22 wrap=32
+        bar gauge5 style=gauge x=504 y=52 w=288 h=4 fraction=0 visible=false
+        button act5 style=place size=17 anchor=northeast x=-24 y=14 w=128 h=36 visible=false
+      panel rule6 style=line x=24 y=476 w=912 h=1 visible=false
+      panel row6 style=clear x=0 y=476 w=960 h=64 z=1 visible=false
+        label name6 style=ink size=17 x=24 y=10
+        label detail6 style=muted size=14 x=24 y=34
+        label held6 style=ink size=17 x=296 y=21
+        label offered6 style=ink size=17 x=400 y=21
+        label line6 style=muted size=14 x=400 y=42
+        label state6 style=muted size=15 x=504 y=22 wrap=32
+        bar gauge6 style=gauge x=504 y=52 w=288 h=4 fraction=0 visible=false
+        button act6 style=place size=17 anchor=northeast x=-24 y=14 w=128 h=36 visible=false
+      panel rule7 style=line x=24 y=540 w=912 h=1 visible=false
+      panel row7 style=clear x=0 y=540 w=960 h=64 z=1 visible=false
+        label name7 style=ink size=17 x=24 y=10
+        label detail7 style=muted size=14 x=24 y=34
+        label held7 style=ink size=17 x=296 y=21
+        label offered7 style=ink size=17 x=400 y=21
+        label line7 style=muted size=14 x=400 y=42
+        label state7 style=muted size=15 x=504 y=22 wrap=32
+        bar gauge7 style=gauge x=504 y=52 w=288 h=4 fraction=0 visible=false
+        button act7 style=place size=17 anchor=northeast x=-24 y=14 w=128 h=36 visible=false
+      panel rule8 style=line x=24 y=604 w=912 h=1 visible=false
+      panel row8 style=clear x=0 y=604 w=960 h=64 z=1 visible=false
+        label name8 style=ink size=17 x=24 y=10
+        label detail8 style=muted size=14 x=24 y=34
+        label held8 style=ink size=17 x=296 y=21
+        label offered8 style=ink size=17 x=400 y=21
+        label line8 style=muted size=14 x=400 y=42
+        label state8 style=muted size=15 x=504 y=22 wrap=32
+        bar gauge8 style=gauge x=504 y=52 w=288 h=4 fraction=0 visible=false
+        button act8 style=place size=17 anchor=northeast x=-24 y=14 w=128 h=36 visible=false

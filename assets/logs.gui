@@ -1,0 +1,82 @@
+style=assets/islands.gui
+style=styles.gui
+
+panel root style=clear anchor=stretch visible=false
+  panel page style=clear x=304 y=40 w=960 h=744
+    panel journal style=sheet anchor=stretch x=0 y=0 w=0 h=0 visible=false
+      button tab0 style=place x=16 y=12 w=148 h=32 visible=false
+        panel tabmark0 style=mark x=12 y=11 w=10 h=10 round=true
+        label tabname0 style=ink size=16 x=30 y=7
+        button tabclose0 style=entry size=16 anchor=northeast x=-6 y=6 w=20 h=20 z=1 visible=false
+      button tab1 style=place x=16 y=12 w=148 h=32 visible=false
+        panel tabmark1 style=mark x=12 y=11 w=10 h=10 round=true
+        label tabname1 style=ink size=16 x=30 y=7
+        button tabclose1 style=entry size=16 anchor=northeast x=-6 y=6 w=20 h=20 z=1 visible=false
+      button tab2 style=place x=16 y=12 w=148 h=32 visible=false
+        panel tabmark2 style=mark x=12 y=11 w=10 h=10 round=true
+        label tabname2 style=ink size=16 x=30 y=7
+        button tabclose2 style=entry size=16 anchor=northeast x=-6 y=6 w=20 h=20 z=1 visible=false
+      button tab3 style=place x=16 y=12 w=148 h=32 visible=false
+        panel tabmark3 style=mark x=12 y=11 w=10 h=10 round=true
+        label tabname3 style=ink size=16 x=30 y=7
+        button tabclose3 style=entry size=16 anchor=northeast x=-6 y=6 w=20 h=20 z=1 visible=false
+      button tab4 style=place x=16 y=12 w=148 h=32 visible=false
+        panel tabmark4 style=mark x=12 y=11 w=10 h=10 round=true
+        label tabname4 style=ink size=16 x=30 y=7
+        button tabclose4 style=entry size=16 anchor=northeast x=-6 y=6 w=20 h=20 z=1 visible=false
+      button tab5 style=place x=16 y=12 w=148 h=32 visible=false
+        panel tabmark5 style=mark x=12 y=11 w=10 h=10 round=true
+        label tabname5 style=ink size=16 x=30 y=7
+        button tabclose5 style=entry size=16 anchor=northeast x=-6 y=6 w=20 h=20 z=1 visible=false
+      button tab6 style=place x=16 y=12 w=148 h=32 visible=false
+        panel tabmark6 style=mark x=12 y=11 w=10 h=10 round=true
+        label tabname6 style=ink size=16 x=30 y=7
+        button tabclose6 style=entry size=16 anchor=northeast x=-6 y=6 w=20 h=20 z=1 visible=false
+      button tab7 style=place x=16 y=12 w=148 h=32 visible=false
+        panel tabmark7 style=mark x=12 y=11 w=10 h=10 round=true
+        label tabname7 style=ink size=16 x=30 y=7
+        button tabclose7 style=entry size=16 anchor=northeast x=-6 y=6 w=20 h=20 z=1 visible=false
+      button tab8 style=place x=16 y=12 w=148 h=32 visible=false
+        panel tabmark8 style=mark x=12 y=11 w=10 h=10 round=true
+        label tabname8 style=ink size=16 x=30 y=7
+        button tabclose8 style=entry size=16 anchor=northeast x=-6 y=6 w=20 h=20 z=1 visible=false
+      button tab9 style=place x=16 y=12 w=148 h=32 visible=false
+        panel tabmark9 style=mark x=12 y=11 w=10 h=10 round=true
+        label tabname9 style=ink size=16 x=30 y=7
+        button tabclose9 style=entry size=16 anchor=northeast x=-6 y=6 w=20 h=20 z=1 visible=false
+      button tab10 style=place x=16 y=12 w=148 h=32 visible=false
+        panel tabmark10 style=mark x=12 y=11 w=10 h=10 round=true
+        label tabname10 style=ink size=16 x=30 y=7
+        button tabclose10 style=entry size=16 anchor=northeast x=-6 y=6 w=20 h=20 z=1 visible=false
+      button tab11 style=place x=16 y=12 w=148 h=32 visible=false
+        panel tabmark11 style=mark x=12 y=11 w=10 h=10 round=true
+        label tabname11 style=ink size=16 x=30 y=7
+        button tabclose11 style=entry size=16 anchor=northeast x=-6 y=6 w=20 h=20 z=1 visible=false
+      button tab12 style=place x=16 y=12 w=148 h=32 visible=false
+        panel tabmark12 style=mark x=12 y=11 w=10 h=10 round=true
+        label tabname12 style=ink size=16 x=30 y=7
+        button tabclose12 style=entry size=16 anchor=northeast x=-6 y=6 w=20 h=20 z=1 visible=false
+      button tab13 style=place x=16 y=12 w=148 h=32 visible=false
+        panel tabmark13 style=mark x=12 y=11 w=10 h=10 round=true
+        label tabname13 style=ink size=16 x=30 y=7
+        button tabclose13 style=entry size=16 anchor=northeast x=-6 y=6 w=20 h=20 z=1 visible=false
+      button tab14 style=place x=16 y=12 w=148 h=32 visible=false
+        panel tabmark14 style=mark x=12 y=11 w=10 h=10 round=true
+        label tabname14 style=ink size=16 x=30 y=7
+        button tabclose14 style=entry size=16 anchor=northeast x=-6 y=6 w=20 h=20 z=1 visible=false
+      button tab15 style=place x=16 y=12 w=148 h=32 visible=false
+        panel tabmark15 style=mark x=12 y=11 w=10 h=10 round=true
+        label tabname15 style=ink size=16 x=30 y=7
+        button tabclose15 style=entry size=16 anchor=northeast x=-6 y=6 w=20 h=20 z=1 visible=false
+      panel tabline style=bar x=16 y=44 w=148 h=3
+      panel headrule style=line anchor=left|right x=16 y=52 w=16 h=1
+      panel loghead style=clear anchor=left|right x=16 y=53 w=16 h=47
+      label subject style=ink size=17 x=24 y=67
+      label logstate style=muted size=15 x=24 y=69
+      button copylog style=place size=16 anchor=northeast x=-160 y=60 w=120 h=32 visible=false
+      button openfolder style=place size=16 anchor=northeast x=-16 y=60 w=136 h=32 visible=false
+      list lines style=clear anchor=stretch x=16 y=100 w=16 h=12 size=14 pitch=18 pad=0 plain=trace
+      label lineless style=muted size=15 x=24 y=108 visible=false
+      button follow style=place size=16 anchor=southeast x=-36 y=-24 w=148 h=32 z=2 visible=false
+    panel empty style=sheet anchor=center w=480 h=120 visible=false
+      label emptyline style=ink size=17 x=24 y=24

@@ -1,0 +1,3 @@
+beams: count=7 size=27 middle=3.1 space=5 length=600 slant=-40 stagger=61 uneven=0 cut=0 seed=40 align=1
+light: thread=000000 beam=f6f5f4 fill=99c1f1 rim=4b7da8
+dark: thread=ffffff beam=1e242c fill=2f6f9f rim=6fb3e6

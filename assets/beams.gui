@@ -1,0 +1,9 @@
+style=assets/islands.gui
+style=styles.gui
+
+panel root style=clear anchor=stretch visible=false
+  label beamsname style=ink size=27
+  label beamsstep style=ink size=16
+  label beamsshare style=ink size=27
+  button beamscancel style=solid size=16 w=152 h=28 border=0 visible=false
+  button beamshide style=solid size=16 w=112 h=28 border=0

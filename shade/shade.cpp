@@ -1,46 +1,33 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <algorithm>
-#include <common.hpp>
-#include <filesystem>
-
 #include "../cartridge.hpp"
-
-namespace fs = std::filesystem;
 
 namespace LAUNCHER::SHADE {
 namespace {
-auto file() -> String {
-  const fs::path path = fs::path(COMMON::STATE) / PATH;
-  std::error_code slip;
-  fs::create_directories(path.parent_path(), slip);
-  return path.string();
+auto named() -> String { return GUI::GET::theme() == GUI::DARK ? DARK : LIGHT; }
+
+auto kept() -> String {
+  if (!KEPT::GET::absent(CHOICE)) return KEPT::GET::value(CHOICE);
+  return KEPT::GET::absent(THEME) ? String(SYSTEM) : KEPT::GET::value(THEME);
 }
 
-auto named() -> String {
-  return GUI::GET::theme() == GUI::DARK ? DARK : LIGHT;
+void follow() {
+  const DESKTOP::Answer &answer = DESKTOP::GET::answer();
+  if (answer.heard) wear(answer.dark ? DARK : LIGHT);
 }
 }  // namespace
 }  // namespace LAUNCHER::SHADE
 
 void LAUNCHER::SHADE::read(STRING::Hot assets) {
-  SYSTEMS::seat(assets);
-  IO::STREAMS::Input in(file());
-  String line, key, value;
-  while (std::getline(in, line)) {
-    if (!STRING::pair(LAUNCHER::GET::bare(line), key, value)) continue;
-    if (key == THEME && (value == LIGHT || value == DARK)) worn = value;
-    if (key == CHOICE && std::ranges::find(CHOICES, value) != std::end(CHOICES))
-      choice = value;
-  }
-  if (choice != SYSTEM) worn = choice;
+  choice = kept();
+  worn = choice == SYSTEM ? KEPT::GET::held(THEME) : choice;
   GUI::theme(worn == DARK ? GUI::DARK : GUI::LIGHT);
-  if (choice == SYSTEM) SYSTEMS::ask();
+  DESKTOP::seat(assets);
+  DESKTOP::poll(choice == SYSTEM);
 }
 
 void LAUNCHER::SHADE::write() {
-  IO::STREAMS::Output out(file());
-  if (!out) return;
-  out << THEME << ": " << worn << "\n" << CHOICE << ": " << choice << "\n";
+  KEPT::set(THEME, worn);
+  KEPT::set(CHOICE, choice);
 }
 
 void LAUNCHER::SHADE::wear(const String &shade) {
@@ -51,16 +38,17 @@ void LAUNCHER::SHADE::wear(const String &shade) {
   write();
 }
 
-auto LAUNCHER::SHADE::click(const String &id) -> Flag {
-  for (STRING::Hot each : CHOICES) {
-    if (id != IDS::SHADE::door(each)) continue;
-    choice = each;
+void LAUNCHER::SHADE::choose(const String &value) {
+  choice = value;
+  write();
+  if (choice == SYSTEM) return follow();
+  wear(choice);
+}
+
+void LAUNCHER::SHADE::poll() {
+  if (const String now = named(); now != worn) {
+    choice = worn = now;
     write();
-    if (choice == SYSTEM)
-      SYSTEMS::ask();
-    else
-      wear(choice);
-    return true;
   }
-  return false;
+  if (choice == SYSTEM) follow();
 }

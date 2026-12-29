@@ -67,8 +67,8 @@ void LAUNCHER::SOURCES::write() {
 
 auto LAUNCHER::SOURCES::keep(Source &source) -> STRING::Hot {
   shape(source);
-  const STRING::Hot word = GET::refusal(source);
-  if (String(word) != KEPT) return word;
+  const STRING::Hot reason = GET::refusal(source);
+  if (String(reason) != KEPT) return reason;
   sources.push_back(source);
   write();
   return KEPT;

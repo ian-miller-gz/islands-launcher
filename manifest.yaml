@@ -1,19 +1,20 @@
 name: Islands - Launcher
 entry: liblauncher.so
-requires: cartridges/.core/launcher/monitor acquire: start close: kill
 splash: true
 size: 1280x800
 unfocused: 5
 assets: assets
 version: 5
-islands: 0.4.20
-release: 0.2.20
+islands: 0.4.33
+release: 0.2.21
 summary: islands launcher
 author: Intermodal Software LLC
 web: https to raw.githubusercontent.com
 web: https to github.com
 web: https to release-assets.githubusercontent.com
 web: https to objects.githubusercontent.com
+gui:
+  tip: true
 engine:
   web: native
   platform: [posix, windows]

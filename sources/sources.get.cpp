@@ -39,3 +39,7 @@ auto LAUNCHER::SOURCES::GET::listed(const String &leaf) -> String {
     if (offer.leaf == leaf) return offer.repository;
   return String();
 }
+
+auto LAUNCHER::SOURCES::GET::findable() -> Flag {
+  return STORE::ASSET::compiles();
+}

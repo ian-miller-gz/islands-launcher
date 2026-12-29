@@ -7,5 +7,6 @@ auto fitted(Offer &offer) -> Flag;
 namespace GET {
 auto stated(const Offer &offer) -> String;
 auto above(const String &stated) -> Flag;
+auto beyond(Whole row) -> Flag;
 }  // namespace GET
 }  // namespace LAUNCHER::STORE

@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #pragma once
+#include "store/store.ids.hpp"
+#include "store/store.keys.hpp"
+#include "store/store.verdict.hpp"
+#include "store/store.cells.hpp"
 #include "store/store.hpp"
-#include "store/store.survey.hpp"
+#include "store/store.parts.hpp"
+#include "store/store.get.hpp"
 #include "store/store.links.hpp"
 #include "store/store.update.hpp"
 #include "store/store.lines.hpp"
-#include "store/store.notice.hpp"
 #include "store/store.engine.hpp"
 #include "store/store.seats.hpp"
 #include "store/store.work.hpp"

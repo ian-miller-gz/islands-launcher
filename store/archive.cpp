@@ -1,55 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <cstdint>
 #include <filesystem>
-#include <fstream>
 
 #include "../cartridge.hpp"
+#include "archive.internal.hpp"
 
 namespace fs = std::filesystem;
 
 namespace LAUNCHER::STORE::ARCHIVE {
 namespace {
-constexpr std::uint32_t LOCAL = 0x04034b50;
-constexpr std::uint32_t CENTRAL = 0x02014b50;
-constexpr Whole HEADER = 30;
-constexpr std::uint16_t STORED = 0;
-constexpr std::uint16_t STREAMED = 1u << 3;
-constexpr Char SLASH = '/';
-constexpr STRING::Hot PARENT = "..";
+constexpr STRING::Hot BARE = "empty zip archive";
 
-auto half(const String &bytes, Whole at) -> std::uint16_t {
-  return static_cast<std::uint16_t>(
-    static_cast<unsigned char>(bytes[at]) |
-    (static_cast<unsigned char>(bytes[at + 1]) << 8));
-}
-
-auto word(const String &bytes, Whole at) -> std::uint32_t {
-  return static_cast<std::uint32_t>(half(bytes, at)) |
-         (static_cast<std::uint32_t>(half(bytes, at + 2)) << 16);
-}
-
-auto contained(const String &name) -> Flag {
-  if (name.empty() || name.front() == SLASH || name.find(':') != String::npos)
-    return false;
-  Whole start = 0;
-  while (start <= name.size()) {
-    const auto cut = name.find(SLASH, start);
-    const String part =
-      name.substr(start, cut == String::npos ? String::npos : cut - start);
-    if (part == PARENT) return false;
-    if (cut == String::npos) break;
-    start = cut + 1;
-  }
-  return true;
-}
-
-auto laid(const fs::path &file, const String &bytes, Whole at, Whole size)
+auto laid(const fs::path &file, const String &bytes, const Entry &entry)
   -> Flag {
   std::error_code slip;
   fs::create_directories(file.parent_path(), slip);
-  std::ofstream out(file, std::ios::binary | std::ios::trunc);
+  IO::STREAMS::Output out(file, std::ios::binary | std::ios::trunc);
   if (!out) return false;
-  out.write(bytes.data() + at, static_cast<std::streamsize>(size));
+  out.write(
+    bytes.data() + entry.data, static_cast<std::streamsize>(entry.size));
   return out.good();
 }
 }  // namespace
@@ -57,47 +25,18 @@ auto laid(const fs::path &file, const String &bytes, Whole at, Whole size)
 
 auto LAUNCHER::STORE::ARCHIVE::unpack(
   const String &bytes, const String &into, String &error) -> Flag {
-  Whole at = 0;
   Whole files = 0;
-  while (at + 4 <= bytes.size()) {
-    const std::uint32_t signature = word(bytes, at);
-    if (signature == CENTRAL) break;
-    if (signature != LOCAL || at + HEADER > bytes.size()) {
-      error = "malformed zip archive";
-      return false;
-    }
-    const std::uint16_t flags = half(bytes, at + 6);
-    const std::uint16_t method = half(bytes, at + 8);
-    const std::uint32_t packed = word(bytes, at + 18);
-    const std::uint32_t size = word(bytes, at + 22);
-    const std::uint16_t named = half(bytes, at + 26);
-    const std::uint16_t extra = half(bytes, at + 28);
-    const Whole data = at + HEADER + named + extra;
-    if (data > bytes.size() || data + packed > bytes.size()) {
-      error = "truncated zip archive";
-      return false;
-    }
-    const String name = bytes.substr(at + HEADER, named);
-    if (!contained(name)) {
-      error = "zip entry outside seat: " + name;
-      return false;
-    }
-    if (method != STORED || (flags & STREAMED) || packed != size) {
-      error = "zip entry not stored: " + name;
-      return false;
-    }
-    if (!name.ends_with(SLASH)) {
-      if (!laid(fs::path(into) / name, bytes, data, size)) {
-        error = "cannot write " + name;
-        return false;
-      }
-      files += 1;
-    }
-    at = data + packed;
-  }
-  if (files == 0) {
-    error = "empty zip archive";
+  for (Whole at = 0; begins(bytes, at);) {
+    Entry found;
+    error = read(bytes, at, found);
+    if (!error.empty()) return false;
+    at = found.data + found.size;
+    if (found.name.ends_with(SLASH)) continue;
+    files += 1;
+    if (laid(fs::path(into) / found.name, bytes, found)) continue;
+    error = UNWRITTEN + found.name;
     return false;
   }
-  return true;
+  if (files == 0) error = BARE;
+  return files != 0;
 }

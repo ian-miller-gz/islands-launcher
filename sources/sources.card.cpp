@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <cstdlib>
+#include <common/platform/paths.hpp>
+#include <filesystem>
 
 #include "../cartridge.hpp"
 
@@ -7,25 +8,26 @@ using LAUNCHER::SOURCES::Source;
 
 namespace LAUNCHER::SOURCES::CARD {
 namespace {
-constexpr Char ROOT = '/';
+namespace IDS = LAUNCHER::SETTINGS::IDS;
+using LAUNCHER::SETTINGS::document;
+
 constexpr STRING::Hot TILDE = "~";
 constexpr STRING::Hot NEST = "~/";
-constexpr STRING::Hot HOME = "HOME";
+
+String subject;
+STRING::Hot opener = IDS::JOIN;
 
 auto rooted(const String &path) -> Flag {
-  return path.starts_with(ROOT) || path.starts_with(TILDE);
+  return std::filesystem::path(path).is_absolute() || path.starts_with(TILDE);
 }
 
 auto expanded(const String &path) -> String {
-  const STRING::Hot home = std::getenv(HOME);
-  if (home == nullptr || (path != TILDE && !path.starts_with(NEST)))
-    return path;
-  return String(home) + path.substr(String(TILDE).size());
+  const String home = COMMON::PLATFORM::home();
+  if (home.empty() || (path != TILDE && !path.starts_with(NEST))) return path;
+  return home + path.substr(String(TILDE).size());
 }
-}  // namespace
-}  // namespace LAUNCHER::SOURCES::CARD
 
-void LAUNCHER::SOURCES::CARD::seat(const String &text) {
+void seat(const String &text) {
   local = rooted(text);
   GUI::set(document, IDS::SOURCE::ORIGIN, GUI::Text{text});
   GUI::set(
@@ -33,19 +35,17 @@ void LAUNCHER::SOURCES::CARD::seat(const String &text) {
     GUI::Caret{.at = text.size(), .from = text.size()});
   GUI::edit(document, IDS::SOURCE::ORIGIN);
 }
+}  // namespace
+}  // namespace LAUNCHER::SOURCES::CARD
 
-void LAUNCHER::SOURCES::CARD::ask() {
+void LAUNCHER::SOURCES::CARD::ask(const String &program, STRING::Hot door) {
+  subject = program;
+  opener = door;
   marked.clear();
-  noted.clear();
-  if (GET::finding()) {
-    noted = FINDING;
-  } else {
-    found.clear();
-    sought = {};
-  }
-  LINE::fold();
-  GUI::set(document, IDS::SOURCE::CARD, GUI::Visibility{true});
-  seat(String());
+  found.clear();
+  noted = SOURCES::GET::finding() ? String(FINDING) : String();
+  show(document, IDS::SOURCE::CARD, true);
+  seat(program.empty() ? String() : SOURCES::GET::listed(program));
 }
 
 auto LAUNCHER::SOURCES::CARD::draft() -> Source {
@@ -53,6 +53,7 @@ auto LAUNCHER::SOURCES::CARD::draft() -> Source {
     .repository =
       STRING::trim(String(GUI::GET::text(document, IDS::SOURCE::ORIGIN)))};
   if (rooted(source.repository)) local = true;
+  if (source.repository.find(STORE::SCHEME) != String::npos) local = false;
   source.local = local;
   if (source.local) source.repository = expanded(source.repository);
   source.leaf = STORE::GET::leaf(source.repository);
@@ -61,14 +62,27 @@ auto LAUNCHER::SOURCES::CARD::draft() -> Source {
 
 void LAUNCHER::SOURCES::CARD::flip() { local = !local; }
 
-void LAUNCHER::SOURCES::CARD::find() {
-  if (GET::finding()) return;
-  marked.clear();
-  SOURCES::find(draft());
+void LAUNCHER::SOURCES::CARD::leave() {
+  show(document, IDS::SOURCE::CARD, false);
 }
 
-void LAUNCHER::SOURCES::CARD::mark(Whole row) {
-  const Whole at = GUI::GET::first(document, IDS::SOURCE::FOUND) + row;
-  if (at >= found.size()) return;
-  marked = marked == found[at] ? String() : found[at];
+void LAUNCHER::SOURCES::CARD::drop() {
+  leave();
+  GUI::edit(document, opener, false);
+}
+
+auto LAUNCHER::SOURCES::CARD::GET::standing() -> Flag {
+  return GUI::GET::visibility(document, IDS::SOURCE::CARD);
+}
+
+auto LAUNCHER::SOURCES::CARD::GET::program() -> const String & {
+  return subject;
+}
+
+auto LAUNCHER::SOURCES::CARD::GET::branches() -> Vector<String> {
+  Vector<String> names;
+  for (const Source *source : SOURCES::GET::named(leaf))
+    names.push_back(source->branch);
+  names.insert(names.end(), found.begin(), found.end());
+  return names;
 }

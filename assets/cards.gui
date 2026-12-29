@@ -1,0 +1,19 @@
+style=assets/islands.gui
+style=styles.gui
+
+button ground style=clear anchor=stretch claim=true visible=false
+  button question style=card anchor=center w=528 h=172 z=10 visible=false
+    label asktitle style=ink size=20 x=24 y=20
+    label askline style=muted size=16 x=24 y=56
+    button askkeep style=place size=16 anchor=southeast x=-24 y=-24 w=232 h=36
+    button askact style=place size=16 anchor=southwest x=24 y=-24 w=232 h=36
+
+button menuground style=clear anchor=stretch claim=true visible=false
+  button menu style=unfolded w=200 h=290 z=12 claim=true visible=false
+    label menuname style=muted size=14 x=16 y=8
+    list menuacts style=clear anchor=stretch x=4 y=30 w=4 h=4 pitch=32 pad=0 rows=8 quick=true mark=selected plain=leaf pattern=menuact
+    panel menurule0 style=line x=12 y=30 w=176 h=1 z=1 visible=false
+    panel menurule1 style=line x=12 y=30 w=176 h=1 z=1 visible=false
+panel menuact style=clear w=192 h=32 visible=false
+  label menuact.text style=ink size=16 x=12 y=7
+  label menuact.bar style=muted size=14 anchor=northeast x=-12 y=9

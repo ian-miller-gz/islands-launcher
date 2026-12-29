@@ -9,7 +9,7 @@ using LAUNCHER::STORE::Offer;
 namespace LAUNCHER::STORE {
 namespace {
 constexpr STRING::Hot SWEEP = "rm -rf ";
-constexpr STRING::Hot CLONE = "git clone --depth 1 ";
+constexpr STRING::Hot CLONE = "LC_ALL=C git clone --quiet --depth 1 ";
 constexpr STRING::Hot LINED = " --branch ";
 
 auto source(const Offer &offer) -> const Source * {
@@ -27,9 +27,12 @@ auto LAUNCHER::STORE::GET::reached(const Offer &offer) -> Flag {
   return offer.linked || named(offer);
 }
 
+auto LAUNCHER::STORE::GET::probed(const Offer &offer) -> Flag {
+  return ASSET::compiles() && reached(offer);
+}
+
 auto LAUNCHER::STORE::GET::reaching() -> Flag {
-  return std::ranges::any_of(
-    offers, [](const Offer &offer) { return offer.state == REACHING; });
+  return std::ranges::any_of(offers, &Offer::reaching);
 }
 
 auto LAUNCHER::STORE::GET::branch(const Offer &offer) -> String {
@@ -39,7 +42,7 @@ auto LAUNCHER::STORE::GET::branch(const Offer &offer) -> String {
 
 auto LAUNCHER::STORE::GET::origin(const Offer &offer) -> String {
   const Source *line = source(offer);
-  return line != nullptr ? line->repository : offer.repository;
+  return served(line != nullptr ? line->repository : offer.repository);
 }
 
 auto LAUNCHER::STORE::GET::probe(const Offer &offer) -> String {

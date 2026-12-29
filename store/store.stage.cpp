@@ -32,8 +32,8 @@ auto LAUNCHER::STORE::STAGE::marked(const Offer &offer) -> Flag {
   return fs::exists(home / UNDERWAY, slip) || fs::exists(home / WAITING, slip);
 }
 
-void LAUNCHER::STORE::STAGE::keep(const Offer &offer) {
-  const fs::path home = GET::staging(offer);
+void LAUNCHER::STORE::STAGE::keep(const String &folder) {
+  const fs::path home = folder;
   std::error_code slip;
   fs::rename(home / UNDERWAY, home / WAITING, slip);
 }

@@ -1,86 +1,59 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #pragma once
+#include <span>
 
 namespace LAUNCHER {
 
-constexpr Float INDENT = 14;
-constexpr Float STEM = 7;
-constexpr Float NAME = 14;
-
-struct Area {
+struct Click {
   STRING::Hot id;
-  STRING::Hot directory;
+  void (*run)();
 };
 
-constexpr Area AREAS[] = {
-  {IDS::GENERAL, HOME}, {IDS::CORE, "cartridges/.core"}};
-
-struct Scene {
-  STRING::Hot call;
-  STRING::Hot panel;
+struct Bank {
+  STRING::Hot name;
+  Whole count;
+  void (*run)(Whole at);
 };
 
-constexpr Scene SCENES[] = {
-  {IDS::LIBRARY, IDS::MAIN},
-  {IDS::SETTINGS, IDS::LINES},
-  {IDS::STORE, IDS::OFFERS}};
+auto pressed(std::span<const Click> clicks, const String &id) -> Flag;
+auto pressed(std::span<const Bank> banks, const String &id) -> Flag;
 
-void refresh();
+auto cell(STRING::Hot bank, Whole at) -> String;
+auto item(STRING::Hot list, Whole at) -> String;
 
-namespace LISTING {
-void refresh();
-}  // namespace LISTING
-namespace LINEWORK {
-constexpr Whole RULES = 12;
-constexpr Whole TICKS = 24;
-void refresh();
-}  // namespace LINEWORK
-namespace CREW {
-void refresh();
-}  // namespace CREW
-namespace CARDS {
-void refresh();
-}  // namespace CARDS
-namespace STAGE {
-void refresh();
-}  // namespace STAGE
-namespace TOOLBAR {
-void refresh();
-}  // namespace TOOLBAR
-namespace PREVIEW {
-void refresh();
-}  // namespace PREVIEW
-namespace FOOTER {
-void refresh();
-}  // namespace FOOTER
-namespace UPDATE {
-void refresh();
-void run();
-}  // namespace UPDATE
+void slide(GUI::Handle document, STRING::Hot id, Float x);
+void lower(GUI::Handle document, STRING::Hot id, Float y);
+void span(GUI::Handle document, STRING::Hot id, Float y, Float height);
 
-void slide(STRING::Hot id, Float x);
-void span(STRING::Hot id, Float y, Float h);
+void show(GUI::Handle document, const String &id, Flag on);
+
+void lean(GUI::Handle document, const String &id, const String &text);
+
+void fill(GUI::Handle document, STRING::Hot list, const Vector<String> &texts);
 
 namespace GET {
-auto columns(Whole depth) -> Whole;
-/// @brief How far one letter of a label reaches, in the document's units.
-auto advance(const String &label) -> Float;
-/// @brief A text cut to the letters a label has room for, none in no room.
-auto fitted(const String &label, const String &text, Float room) -> String;
-auto area(const Area &area) -> String;
-auto noticing() -> Flag;
-auto setting() -> Flag;
-auto picked() -> Whole;
-auto leaf() -> String;
+constexpr auto octet(Byte part) -> Whole {
+  constexpr Whole MOST = 0xff;
+  return static_cast<Whole>(part) & MOST;
+}
+
+auto advance(GUI::Handle document, const String &label) -> Float;
+auto columns(GUI::Handle document, const String &label, Float room) -> Whole;
+auto fitted(
+  GUI::Handle document, const String &label, const String &text, Float room)
+  -> String;
 auto shortened(const String &text, Whole columns) -> String;
+auto folded(const String &text, Whole columns, Whole most) -> Vector<String>;
 auto plain(const String &text) -> String;
-auto worn(const Entry &entry) -> String;
-auto folded(const Entry &entry) -> GUI::Fold;
+auto turned(Whole first, Whole seat, Whole cursor, Whole rows, Whole window)
+  -> Whole;
+auto struck(const INPUT::KEYS::Event &event, Whole letter) -> Flag;
 }  // namespace GET
 }  // namespace LAUNCHER
 
 namespace LAUNCHER::STYLES {
 constexpr STRING::Hot SHEET = "sheet";
+constexpr STRING::Hot CARD = "card";
 constexpr STRING::Hot ENTRY = "entry";
 constexpr STRING::Hot PLACE = "place";
 constexpr STRING::Hot CALL = "call";
@@ -88,14 +61,18 @@ constexpr STRING::Hot INK = "ink";
 constexpr STRING::Hot SELECTED = "selected";
 constexpr STRING::Hot STILL = "still";
 constexpr STRING::Hot PLATE = "plate";
-constexpr STRING::Hot FOLDED = "folded";
-constexpr STRING::Hot UNFOLDED = "unfolded";
 constexpr STRING::Hot LEAF = "leaf";
 constexpr STRING::Hot POST = "post";
 constexpr STRING::Hot SLAT = "slat";
 constexpr STRING::Hot TRACE = "trace";
+constexpr STRING::Hot UNFOLDED = "unfolded";
 constexpr STRING::Hot MUTED = "muted";
+constexpr STRING::Hot SECOND = "second";
+constexpr STRING::Hot RIM = "rim";
+constexpr STRING::Hot BAR = "bar";
 constexpr STRING::Hot MARK = "mark";
+constexpr STRING::Hot RING = "ring";
 constexpr STRING::Hot DROP = "drop";
 constexpr STRING::Hot GAUGE = "gauge";
+constexpr STRING::Hot FAULT = "fault";
 }  // namespace LAUNCHER::STYLES

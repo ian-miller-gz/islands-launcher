@@ -5,65 +5,72 @@ using LAUNCHER::SOURCES::Source;
 
 namespace LAUNCHER::SOURCES::CARD {
 namespace {
-constexpr Whole SPAN = 40;
-constexpr STRING::Hot GAP = "  ";
-constexpr STRING::Hot UNSEATED = "";
+namespace IDS = LAUNCHER::SETTINGS::IDS;
+using LAUNCHER::SETTINGS::document;
 
-auto row(const Source &source) -> String {
+constexpr STRING::Hot NEW = "source.add", OF = "source.of";
+constexpr Float WIDE = 632;
+
+constexpr TEXT::Label LABELS[] = {{IDS::SOURCE::WARNING, "source.note"},
+                                  {IDS::SOURCE::CAPTION, "source.address"},
+                                  {IDS::SOURCE::FIND, "source.find"},
+                                  {IDS::SOURCE::DROP, "source.remove"},
+                                  {IDS::SOURCE::ADD, "source.act"},
+                                  {IDS::SOURCE::CLOSE, "source.close"}};
+
+String address;
+
+void write(STRING::Hot id, const String &text, Float room) {
+  GUI::set(
+    document, id, GUI::Text{LAUNCHER::GET::fitted(document, id, text, room)});
+}
+
+void follow(const Source &draft) {
   namespace SOURCES = LAUNCHER::SOURCES;
-  return LAUNCHER::GET::plain(source.branch) + GAP +
-         LAUNCHER::GET::shortened(source.repository, SPAN) + GAP +
-         (source.local ? SOURCES::LOCAL : SOURCES::REMOTE);
+  const Flag strange =
+    !SOURCES::found.empty() && draft.repository != SOURCES::sought.repository;
+  if (draft.repository == address && !strange) return;
+  address = draft.repository;
+  SOURCES::found.clear();
+  SOURCES::marked.clear();
+  if (!SOURCES::GET::finding()) SOURCES::noted.clear();
 }
 
-void fill(STRING::Hot list, const Vector<String> &texts) {
-  GUI::set(LAUNCHER::document, list, GUI::Rows{texts.size()});
-  const Whole first = GUI::GET::first(LAUNCHER::document, list);
-  const Whole window = GUI::GET::window(LAUNCHER::document, list);
-  for (Whole at = 0; at < window && first + at < texts.size(); at += 1)
-    GUI::set(
-      LAUNCHER::document, LAUNCHER::IDS::item(list, at).c_str(),
-      GUI::Text{LAUNCHER::GET::plain(texts[first + at])});
+auto titled() -> String {
+  const String &program = GET::program();
+  if (program.empty()) return TEXT::get(NEW);
+  for (const ADVANCED::Row &row : ADVANCED::rows)
+    if (row.leaf == program) return TEXT::fill(OF, row.name);
+  return TEXT::fill(OF, program);
 }
 
-void list(const String &leaf) {
-  Vector<String> rows;
-  for (const Source *source : LAUNCHER::SOURCES::GET::named(leaf))
-    rows.push_back(row(*source));
-  fill(LAUNCHER::IDS::SOURCE::LIST, rows);
-}
-
-void branches() {
-  namespace SOURCE = LAUNCHER::IDS::SOURCE;
+auto told() -> String {
   namespace SOURCES = LAUNCHER::SOURCES;
-  fill(SOURCE::FOUND, SOURCES::found);
-  const Whole first = GUI::GET::first(LAUNCHER::document, SOURCE::FOUND);
-  const Whole window = GUI::GET::window(LAUNCHER::document, SOURCE::FOUND);
-  for (Whole at = 0; at < window && first + at < SOURCES::found.size();
-       at += 1) {
-    const String &name = SOURCES::found[first + at];
-    GUI::set(
-      LAUNCHER::document, SOURCE::row(at).c_str(),
-      GUI::Style{
-        name == SOURCES::marked ? LAUNCHER::STYLES::SELECTED
-                                : LAUNCHER::STYLES::POST});
-  }
+  if (SOURCES::noted == SOURCES::FOUND)
+    return TEXT::fill(SOURCES::FOUND, SOURCES::found.size());
+  if (!SOURCES::noted.empty()) return TEXT::get(SOURCES::noted);
+  if (const Source *source = SOURCES::GET::source(leaf, SOURCES::marked))
+    return source->repository;
+  return SOURCES::GET::findable() ? String() : TEXT::get(SOURCES::ELSEWHERE);
 }
 }  // namespace
 }  // namespace LAUNCHER::SOURCES::CARD
 
 void LAUNCHER::SOURCES::CARD::refresh() {
-  if (!GUI::GET::visibility(document, IDS::SOURCE::CARD)) return;
-  leaf = draft().leaf;
-  GUI::set(document, IDS::SOURCE::TITLE, GUI::Text{String(TITLE)});
-  list(leaf);
-  branches();
+  if (!GET::standing()) return;
+  const Source source = draft();
+  leaf = source.leaf;
+  follow(source);
+  TEXT::lay(document, LABELS);
+  write(IDS::SOURCE::TITLE, titled(), WIDE);
+  list();
+  const Flag idle = SOURCES::GET::findable() && !SOURCES::GET::finding();
   GUI::set(
-    document, IDS::SOURCE::SIDE, GUI::Text{String(local ? LOCAL : REMOTE)});
-  GUI::set(document, IDS::SOURCE::STATE, GUI::Text{noted});
-}
-
-void LAUNCHER::SOURCES::CARD::drop() {
-  GUI::edit(document, UNSEATED);
-  GUI::set(document, IDS::SOURCE::CARD, GUI::Visibility{false});
+    document, IDS::SOURCE::FIND,
+    GUI::Style{idle ? STYLES::PLACE : STYLES::STILL});
+  GUI::set(
+    document, IDS::SOURCE::SIDE, GUI::Text{TEXT::get(local ? LOCAL : REMOTE)});
+  show(
+    document, IDS::SOURCE::DROP, SOURCES::GET::source(leaf, marked) != nullptr);
+  write(IDS::SOURCE::STATE, told(), WIDE);
 }

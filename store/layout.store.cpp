@@ -3,84 +3,61 @@
 
 namespace LAUNCHER::STORE {
 namespace {
-constexpr STRING::Hot COLUMNS[] = {
-  LAUNCHER::IDS::CALLED,  LAUNCHER::IDS::VERSION,  LAUNCHER::IDS::DETAIL,
-  LAUNCHER::IDS::INSTALL, LAUNCHER::IDS::STANDING, LAUNCHER::IDS::PROGRESS,
-  LAUNCHER::IDS::UPDATE,  LAUNCHER::IDS::RLINE};
+constexpr STRING::Hot BOTH = "store.versions";
+constexpr STRING::Hot ONE = "store.available";
+constexpr Float VERSION = 96;
 
-void show(Whole at, Flag standing) {
-  for (STRING::Hot column : COLUMNS)
-    GUI::set(
-      LAUNCHER::document, LAUNCHER::IDS::cell(column, at).c_str(),
-      GUI::Visibility{standing});
-}
+constexpr TEXT::Label LABELS[] = {
+  {IDS::AGAIN, "known.again"},
+  {IDS::HEADNAME, "store.head.name"},
+  {IDS::HEADHELD, "store.head.held"},
+  {IDS::HEADOFFERED, "store.head.offered"},
+  {IDS::HEADSTATE, "store.head.state"}};
 
-void cell(STRING::Hot column, Whole at, const String &text) {
+constexpr STRING::Hot HEADS[] = {IDS::HEADHELD, IDS::HEADOFFERED};
+constexpr STRING::Hot COLUMNS[] = {IDS::HELD, IDS::OFFERED, IDS::LINE};
+
+void write(STRING::Hot part, Whole at, const String &text, Float room) {
+  const String id = cell(part, at);
   GUI::set(
-    LAUNCHER::document, LAUNCHER::IDS::cell(column, at).c_str(),
-    GUI::Text{text});
+    document, id.c_str(),
+    GUI::Text{LAUNCHER::GET::fitted(document, id, text, room)});
 }
 
-void dress(STRING::Hot column, Whole at, STRING::Hot style) {
-  GUI::set(
-    LAUNCHER::document, LAUNCHER::IDS::cell(column, at).c_str(),
-    GUI::Style{style});
+auto detail(const Cells &cells, Flag narrow) -> String {
+  const String &held = cells.held, &offered = cells.offered;
+  if (!narrow || (held.empty() && offered.empty())) return cells.detail;
+  if (held.empty()) return TEXT::fill(ONE, offered);
+  if (offered.empty() || offered == held) return held;
+  return TEXT::fill(BOTH, held, offered);
 }
 
-auto face(Flag settled) -> STRING::Hot {
-  namespace STORE = LAUNCHER::STORE;
-  if (settled) return STORE::CROSS;
-  return STORE::installing == ISLANDS::SELECT::NONE ? STORE::OFFERED
-                                                    : STORE::BUSY;
-}
-
-void gauge(Whole at) {
-  namespace IDS = LAUNCHER::IDS;
-  const Flag filling = LAUNCHER::STORE::installing == at;
-  GUI::set(
-    LAUNCHER::document, IDS::cell(IDS::PROGRESS, at).c_str(),
-    GUI::Visibility{filling});
-  if (filling)
-    GUI::set(
-      LAUNCHER::document, IDS::cell(IDS::PROGRESS, at).c_str(),
-      GUI::Fraction{LAUNCHER::STORE::GET::progress()});
-}
-
-void raise(Whole at) {
-  namespace IDS = LAUNCHER::IDS;
-  namespace STORE = LAUNCHER::STORE;
-  GUI::set(
-    LAUNCHER::document, IDS::cell(IDS::UPDATE, at).c_str(),
-    GUI::Visibility{STORE::GET::update(at) && !STORE::GET::running()});
-}
-
-void write(
-  const LAUNCHER::STORE::SEATS::Seats &seats, Whole at,
-  const LAUNCHER::STORE::Offer &offer) {
-  namespace IDS = LAUNCHER::IDS;
-  namespace STORE = LAUNCHER::STORE;
-  namespace STYLES = LAUNCHER::STYLES;
-  const Flag settled = offer.installed && STORE::installing != at;
-  STORE::SEATS::write(
-    seats, at, offer, settled ? String(STORE::MARK) : offer.state);
-  dress(IDS::STANDING, at, settled ? STYLES::MARK : STYLES::MUTED);
-  cell(IDS::INSTALL, at, face(settled));
-  dress(IDS::INSTALL, at, settled ? STYLES::DROP : STYLES::PLACE);
-  gauge(at);
-  raise(at);
+void write(const SEATS::Seats &seats, Whole at) {
+  const Cells cells = GET::cells(SEATS::above + at);
+  write(IDS::CALLED, at, cells.name, seats.name);
+  write(IDS::DETAIL, at, detail(cells, seats.narrow), seats.name);
+  write(IDS::HELD, at, cells.held, VERSION);
+  write(IDS::OFFERED, at, cells.offered, VERSION);
+  write(IDS::LINE, at, cells.line, VERSION);
+  for (const STRING::Hot column : COLUMNS)
+    show(document, cell(column, at), !seats.narrow);
+  SEATS::tell(seats, at, cells.leaf);
 }
 }  // namespace
 }  // namespace LAUNCHER::STORE
 
 void LAUNCHER::STORE::refresh() {
-  for (Offer &offer : offers) offer.held = held(offer);
-  if (showing != IDS::OFFERS) return;
-  const SEATS::Seats seats = SEATS::measure();
-  for (Whole at = 0; at < ROWS; at += 1) {
-    show(at, at < offers.size());
-    if (at >= offers.size()) continue;
-    installed(offers[at]);
-    write(seats, at, offers[at]);
+  const Whole rows = GET::rows();
+  const SEATS::Seats seats = SEATS::measure(SEATS::room(), rows);
+  TEXT::lay(document, LABELS);
+  KNOWN::tell();
+  EVERYTHING::refresh();
+  for (const STRING::Hot head : HEADS) show(document, head, !seats.narrow);
+  SEATS::place(seats);
+  SEATS::turn(seats, rows);
+  for (Whole at = 0; at < SEATS::ROWS; at += 1) {
+    show(document, cell(IDS::ROW, at), at < seats.shown);
+    show(document, cell(IDS::RULE, at), at < seats.shown);
+    if (at < seats.shown) write(seats, at);
   }
-  LINE::rows();
 }

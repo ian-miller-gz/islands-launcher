@@ -1,25 +1,30 @@
 
 style ink color=#27303dff
-style muted color=#7a8696ff
-style sheet color=#ffffffff edge=#e3e9f0ff border=1
-style box color=#fbfdfeff edge=#dbe7f3ff border=1
+style muted color=#667180ff
+style second color=#566170ff
+style sheet color=#ffffffe0 edge=#e3e9f0ff border=1
+style box color=#00000000 edge=#dbe7f3ff border=1 glow=#27303dff
 style place color=#f1f5f9ff edge=#27303dff border=0 hover=#e3f0fbff press=#cfe4f7ff
 style entry color=#00000000 edge=#27303dff border=0 hover=#eaf4fdff press=#cfe4f7ff
 style call color=#c2e6d1ff edge=#1f4733ff border=0 hover=#b1ddc4ff press=#9dd0b3ff
 style selected color=#d6e8faff hover=#d6e8faff press=#c3dcf5ff
 style paper color=#ffffffff edge=#27303dff border=1 hover=#cfe4f7ff
 style line color=#c9d8e8ff border=0
-style clear color=#00000000 border=0
-style note color=#00000000 edge=#7a8696ff border=0 hover=#eaf4fdff press=#cfe4f7ff
+style clear color=#00000000 border=0 hover=#00000000 press=#00000000 glow=#27303dff
+style note color=#00000000 edge=#667180ff border=0 hover=#eaf4fdff press=#cfe4f7ff glow=#566170ff
 style card color=#ffffffff edge=#dbe7f3ff border=1 hover=#ffffffff press=#ffffffff
-style still color=#e6ebf1ff
+style still color=#e6ebf1ff edge=#5c6674ff border=0 hover=#e6ebf1ff press=#e6ebf1ff
+style solid color=#ffffffff edge=#27303dff border=1 hover=#e3f0fbff press=#cfe4f7ff
 style plate color=#eef2f6ff
-style leaf style=entry size=17
-style post style=entry size=16 pad=8
-style slat style=entry size=17 pad=14
-style trace color=#00000000 edge=#27303dff border=0 hover=#00000000 press=#00000000 size=15 pad=8
-style folded style=note z=0
+style leaf style=entry size=17 glow=#27303dff
+style post style=entry size=16 pad=8 glow=#27303dff
+style slat style=entry size=17 pad=14 glow=#27303dff
+style trace color=#00000000 edge=#566170ff border=0 hover=#00000000 press=#00000000 size=15 pad=8
 style unfolded style=card edge=#8fb3d9ff z=1
-style mark color=#3d7a55ff
+style mark color=#3d7a55ff border=0
 style drop color=#fbe3eaff edge=#8f3350ff border=1 hover=#f7d3deff press=#f2c1d0ff
 style gauge color=#9cc9f2ff edge=#e3e9f0ff border=0
+style bar color=#27303dff
+style ring color=#ffffffff edge=#8f3350ff border=2
+style fault color=#8f3350ff
+style rim color=#00000000 edge=#27303dff border=1 hover=#00000000 press=#00000000

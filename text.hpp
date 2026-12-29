@@ -1,0 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+#pragma once
+#include "text/text.hpp"
+#include "text/text.keys.hpp"

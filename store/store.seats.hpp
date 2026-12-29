@@ -2,24 +2,33 @@
 #pragma once
 
 namespace LAUNCHER::STORE::SEATS {
+constexpr Whole ROWS = 9;
 
-/// @brief Where a row's parts stand at the page's width. A row takes one line
-/// while its texts and its three buttons fit beside each other, and two when
-/// they do not: the buttons beside the name, the other texts beneath.
-struct Seats {
-  Float release = 0;
-  Float detail = 0;
-  Float state = 0;
-  Float install = 0;
-  Float edge = 0;
-  Float pitch = 0;
-  Flag folded = false;
+inline Whole above = 0;
+
+struct Room {
+  Float width = 0, height = 0;
 };
 
-auto measure() -> Seats;
+struct Seats {
+  Flag narrow = false;
+  Whole shown = 0;
+  Float pitch = 0;
+  Float rise = 0;
+  Float foot = 0;
+  Float name = 0;
+  Float state = 0;
+  Float reach = 0;
+};
 
-/// @brief Writes a row's texts, each cut to the room it has, and seats them,
-/// the buttons and the progress bar.
-void write(
-  const Seats &seats, Whole at, const Offer &offer, const String &state);
+auto room() -> Room;
+auto measure(Room room, Whole rows) -> Seats;
+auto top(const Seats &seats, Whole row) -> Float;
+
+void place(const Seats &seats);
+
+void turn(const Seats &seats, Whole rows);
+void press();
+
+void tell(const Seats &seats, Whole at, const String &leaf);
 }  // namespace LAUNCHER::STORE::SEATS
